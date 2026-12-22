@@ -1,0 +1,5 @@
+﻿name,samples,HR@1,HR@10,NDCG@10
+outputs/mac/acceptance-20261222/history-ablation/original,32,0.0625,0.15625,0.10769983219866207
+outputs/mac/acceptance-20261222/history-ablation/removed,32,0.0,0.0,0.0
+outputs/mac/acceptance-20261222/history-ablation/permuted,32,0.0625,0.09375,0.078125
+popularity,32,0.09375,0.09375,0.09375

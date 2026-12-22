@@ -1,0 +1,45 @@
+{
+  "status": "complete",
+  "device": "mps",
+  "scope": "real Qwen tokenizer plus random tiny GPT2; decoder contract only",
+  "semantic_lengths": [
+    3,
+    4
+  ],
+  "catalog_items": 20,
+  "max_new_tokens": 6,
+  "samples": 2,
+  "top_k": 10,
+  "all_candidates_legal_and_unique": true,
+  "predictions": [
+    [
+      "<a_2><b_0><c_0>",
+      "<a_0><b_0><c_0>",
+      "<a_12><b_0><c_0>",
+      "<a_16><b_0><c_0>",
+      "<a_5><b_0><c_0><d_0>",
+      "<a_17><b_0><c_0><d_0>",
+      "<a_19><b_0><c_0><d_0>",
+      "<a_7><b_0><c_0><d_0>",
+      "<a_3><b_0><c_0><d_0>",
+      "<a_9><b_0><c_0><d_0>"
+    ],
+    [
+      "<a_2><b_0><c_0>",
+      "<a_0><b_0><c_0>",
+      "<a_14><b_0><c_0>",
+      "<a_10><b_0><c_0>",
+      "<a_15><b_0><c_0><d_0>",
+      "<a_7><b_0><c_0><d_0>",
+      "<a_9><b_0><c_0><d_0>",
+      "<a_19><b_0><c_0><d_0>",
+      "<a_3><b_0><c_0><d_0>",
+      "<a_13><b_0><c_0><d_0>"
+    ]
+  ],
+  "generated_semantic_lengths": [
+    3,
+    4
+  ],
+  "sid_tokens": 23
+}

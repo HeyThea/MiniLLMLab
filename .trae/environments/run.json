@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "defaultActionId": "mac-validation",
+  "actions": [
+    {
+      "id": "mac-validation",
+      "name": "MiniMacOneRec MPS validation",
+      "command": "set -e\nminimaconerec_python=\"${MINIMACONEREC_PYTHON:-${MINIONEREC_PYTHON:-$HOME/.cache/minionerec/mac-venv/bin/python}}\"\nminimaconerec_run_dir=\"outputs/mac/local-validation-$(date +%Y%m%d-%H%M%S)\"\n\"$minimaconerec_python\" -m minimaconerec doctor --device mps\n\"$minimaconerec_python\" -m minimaconerec prepare --config mac_smoke --output-dir \"$minimaconerec_run_dir/smoke\"\n\"$minimaconerec_python\" -m minimaconerec train --config mac_smoke --output-dir \"$minimaconerec_run_dir/smoke\"\n\"$minimaconerec_python\" -m minimaconerec evaluate --config mac_smoke --output-dir \"$minimaconerec_run_dir/smoke\"\n\"$minimaconerec_python\" -m minimaconerec compare --config mac_smoke --output-dir \"$minimaconerec_run_dir/comparison\" \"$minimaconerec_run_dir/smoke\"",
+      "cwd": ".",
+      "background": false,
+      "source": "agent",
+      "open": {
+        "type": "terminal"
+      }
+    }
+  ]
+}

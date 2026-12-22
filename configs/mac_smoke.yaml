@@ -1,0 +1,2 @@
+extends: mac_smoke
+workspace: ..

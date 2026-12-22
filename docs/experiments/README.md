@@ -1,0 +1,18 @@
+# 实验结果索引
+
+本目录保留实验报告、聚合指标、CSV 和来源指纹。模型权重、完整逐样本预测、训练日志及临时脚本保存在本地 `outputs/`，不随仓库发布。
+
+| 结果组 | 范围 | 入口 |
+|---|---|---|
+| 统一实验对比 | 22 条记录、12 次独立训练；明确区分 128 条和完整测试、复用权重与探索性重排 | [报告](unified-20261222/report.md) · [CSV](unified-20261222/comparison.csv) · [JSON](unified-20261222/comparison.json) |
+| 新增 289 行正态初始化 | 相同 seed、数据、步数与 128 条测试的两组配对 | [报告](new289-20261222/report.md) · [CSV](new289-20261222/comparison.csv) · [JSON](new289-20261222/comparison.json) |
+| 完整测试与三 seed | 4,533 条共同测试；历史训练和推理的结果 | [报告](multiseed-20261221/report.md) · [CSV](multiseed-20261221/comparison.csv) · [JSON](multiseed-20261221/comparison.json) |
+| Mac 工程实施验收 | 真实 MPS 最小训练、安装、固定样本、解码、SID 与测试 | [报告](acceptance-20261222/report.md) · [清单](acceptance-20261222/acceptance.json) |
+| 完整测试指标复核 | 复用历史预测，未重新训练或推理 | [报告](acceptance-20261222/fulltest-final/report.md) · [CSV](acceptance-20261222/fulltest-final/comparison.csv) · [JSON](acceptance-20261222/fulltest-final/comparison.json) |
+| 历史响应消融 | 同 checkpoint、前 32 条测试，原历史 / 移除 / 打乱顺序 | [报告](acceptance-20261222/history-ablation/report.md) · [CSV](acceptance-20261222/history-ablation/comparison.csv) · [JSON](acceptance-20261222/history-ablation/comparison.json) |
+
+指标以完整 SID 为单位，碰撞组内不同商品不可区分。小样本与完整测试的指标不能直接比较；跨 seed 样本标准差不等于置信区间，探索性处理仍需独立验证。
+
+结构化文件中的 `outputs/...` 来源路径以工作区根目录为基准，只用于追溯本地原始产物。报告中的文件链接均指向随仓库保留的文件。迁移的原文件指纹和发布文件指纹见 [来源清单](provenance.json)；原始报告保留在本地，迁移没有重新运行实验。
+
+复现实验见 [运行指南](../mac-running.md) 和 [固定样本包](../../data/baselines/Industrial_and_Scientific_1000_seed42/README.md)。

@@ -1,0 +1,14 @@
+extends: mac_baseline
+output_dir: outputs/mac/smoke
+data:
+  frozen_bundle: null
+  samples_per_task: 8
+  validation_samples: 8
+  test_samples: 4
+  sampling: uniform
+training:
+  max_steps: 2
+  gradient_accumulation_steps: 2
+  warmup_steps: 0
+evaluation:
+  batch_size: 2

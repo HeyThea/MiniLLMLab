@@ -1,0 +1,37 @@
+{
+  "items": 3686,
+  "unique_raw_sids": 1540,
+  "excess_collision_items": 2146,
+  "raw_collision_rate": 0.5822029300054259,
+  "items_in_collision_groups": 2717,
+  "collision_groups": 571,
+  "max_collision_group_size": 165,
+  "positions": [
+    {
+      "position": 0,
+      "used_codes": 102,
+      "utilization": 0.3984375,
+      "entropy_bits": 4.731882583501914,
+      "largest_code_bucket": 715
+    },
+    {
+      "position": 1,
+      "used_codes": 76,
+      "utilization": 0.296875,
+      "entropy_bits": 3.7958930476526223,
+      "largest_code_bucket": 1003
+    },
+    {
+      "position": 2,
+      "used_codes": 28,
+      "utilization": 0.109375,
+      "entropy_bits": 2.9145643256685942,
+      "largest_code_bucket": 1316
+    }
+  ],
+  "exported_sid_length": 4,
+  "unique_exported_sids": 3686,
+  "exported_collision_rate": 0.0,
+  "used_suffix_codes": 165,
+  "encoding_seconds": 0.04822708386927843
+}

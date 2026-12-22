@@ -1,0 +1,96 @@
+{
+  "status": "complete",
+  "wheel": "outputs/mac/acceptance-20261222/package/minionerec-0.1.0-py3-none-any.whl",
+  "wheel_sha256": "2578ed176756dd698c7c1167d338bbf58a3cefb721c4035e0fc67f4410023405",
+  "clean_venv": "local-cache/minionerec/implementation/clean-venv",
+  "working_directory": "local-cache/minionerec/implementation/external-cwd",
+  "imported_package": "local-cache/minionerec/implementation/clean-venv/lib/python3.12/site-packages/minionerec/__init__.py",
+  "hardware": {
+    "device": "mps",
+    "os": "macOS-26.6.2-arm64-arm-64bit",
+    "architecture": "arm64",
+    "python": "3.12.14",
+    "cuda_available": false,
+    "mps_available": true,
+    "packages": {
+      "minionerec": "0.1.0",
+      "torch": "2.8.0",
+      "transformers": "4.57.1",
+      "datasets": "4.2.0",
+      "accelerate": "1.10.1",
+      "numpy": "2.5.5",
+      "pandas": "2.2.3",
+      "PyYAML": "6.0.5",
+      "psutil": "7.2.2"
+    }
+  },
+  "commands_verified": [
+    "help",
+    "doctor cpu/mps",
+    "prepare",
+    "train",
+    "evaluate",
+    "compare",
+    "sid help prq/rq_opq/simhash",
+    "sid simhash"
+  ],
+  "training": {
+    "optimizer_updates": 2,
+    "sample_exposures": 4,
+    "actual_epochs": 0.16666666666666666,
+    "effective_batch_size": 2,
+    "actual_sid_positive_positions": 3,
+    "actual_sid_positive_covered_tokens": 3
+  },
+  "validation": {
+    "eval_loss": 8.448570251464844,
+    "eval_runtime": 0.6148,
+    "eval_samples_per_second": 13.012,
+    "eval_steps_per_second": 13.012,
+    "epoch": 0.16666666666666666
+  },
+  "prediction_samples": 4,
+  "candidates_per_sample": 10,
+  "simhash": {
+    "items": 3686,
+    "unique_raw_sids": 1540,
+    "excess_collision_items": 2146,
+    "raw_collision_rate": 0.5822029300054259,
+    "items_in_collision_groups": 2717,
+    "collision_groups": 571,
+    "max_collision_group_size": 165,
+    "positions": [
+      {
+        "position": 0,
+        "used_codes": 102,
+        "utilization": 0.3984375,
+        "entropy_bits": 4.731882583501914,
+        "largest_code_bucket": 715
+      },
+      {
+        "position": 1,
+        "used_codes": 76,
+        "utilization": 0.296875,
+        "entropy_bits": 3.7958930476526223,
+        "largest_code_bucket": 1003
+      },
+      {
+        "position": 2,
+        "used_codes": 28,
+        "utilization": 0.109375,
+        "entropy_bits": 2.9145643256685942,
+        "largest_code_bucket": 1316
+      }
+    ],
+    "exported_sid_length": 4,
+    "unique_exported_sids": 3686,
+    "exported_collision_rate": 0.0,
+    "used_suffix_codes": 165,
+    "encoding_seconds": 0.04822708386927843
+  },
+  "initial_acceptance_wheel_sha256": "ac72e49a1080b1c8965b8fa9747d3c8c3689f6641e4239fb4dd9f4de9aaa1eb0",
+  "final_packaging_verified": true,
+  "accepted_model_code_unchanged": true,
+  "metadata_update": "dev test SDK and independent default test selection",
+  "initial_build_archive": "outputs/mac/acceptance-20261222/package/initial-build/minionerec-0.1.0-py3-none-any.whl"
+}

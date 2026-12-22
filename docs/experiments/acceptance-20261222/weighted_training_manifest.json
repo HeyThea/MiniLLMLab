@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "stage": "train",
+  "status": "complete",
+  "config_sha256": "0caa8039aa7bae1d52f77426d48b8eddaf64e1b5143fd88882f07380839ec931",
+  "environment": {
+    "minionerec": "0.1.0",
+    "torch": "2.8.0",
+    "transformers": "4.57.1",
+    "datasets": "4.2.0",
+    "accelerate": "1.10.1",
+    "numpy": "2.5.5",
+    "pandas": "2.2.3",
+    "PyYAML": "6.0.5",
+    "psutil": "7.2.2"
+  },
+  "source": {
+    "commit": "0cbd94de9ea58c59a6b05d4d1dbda7edf8d5b3b1",
+    "package_files": {
+      "__init__.py": "58cc98ab79212d31a8045e8eb3a3c8157c8edf2c43ac67407aad89f224336e87",
+      "__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+      "cli.py": "fdd6a41765b94152904c760b37c6fab33b7da795f9e17653676c3112ddbc5e16",
+      "configs/__init__.py": "d16f227679c01f01d4d1eec71cef7f2c5dd3eb6dd387739ff60f0c3cd498a7a0",
+      "configs/mac_baseline.yaml": "ee8ec521d24a48f745daff2bb792ca4c1c01dabfe74207d21e50882ac393a51d",
+      "configs/mac_smoke.yaml": "4a7b489a552f24b987c6043df6e313bc42ca252e4985b111b0eb74190de41872",
+      "core/__init__.py": "0957b35c5aa268d03ba8b292400b98b1726fe14f39c2fe1b1402aacb2d5b9db0",
+      "core/artifacts.py": "60d1a4a0011983b7fa0e9062c51829b2dd45ec7cce9e24b257f4ab61cd3fce04",
+      "core/config.py": "eb7635761880cd1aa18510a79b1999baf9141123b72372f75f42dc806ed8ded1",
+      "core/device.py": "60894da398a895b020ee9c978e379db0dfcc23d4e3e339d4ac678087feb4d9f3",
+      "data/__init__.py": "83f7feef29ed57b21effd22798dd81e9f79954207f91dac80977dac22396f232",
+      "data/prepare.py": "0413c4b8f065857f22ae0df3ce02d8fe416593708d6a396fb3158a306b40d09c",
+      "data/tasks.py": "98631e5e105a6646ebd7a234935f1262ce7d414e5480903a35ab613f74e9e6a1",
+      "evaluation/__init__.py": "d65aec60d757e9fa8dc637a0b33d66a5584849cc47838d1af32cd212f3917e97",
+      "evaluation/compare.py": "eaea5337bc873b9de03158b973bb6d05169c5a3bcc68129311b3cd5cf7b39c04",
+      "evaluation/metrics.py": "5be8a9a2df4882e0a6965875b1a184e7bfa03f2f165cab1f54aafc91be8c0dd8",
+      "evaluation/runner.py": "47c23c8b6498995a5453976a975e6de5c571cb385aefd9014127a6c53f4c8e58",
+      "sid/__init__.py": "b706a364b02bc07401fd5df8d63968cf4653e89b8ad33dedb33faafe0c892fea",
+      "sid/catalog.py": "008619bd3d8ae99e9f296aace48582d43ff219b76be6a66a7ad2eca4a63f53f9",
+      "sid/initialization.py": "83c1b96e0b88722c42077aa82358ac329f80460596dedc3ff573e8c3cfa659bc",
+      "training/__init__.py": "a169962245e6e945a900fa0cec4076ab2ea247684dbd557e0240d8051c4e5b9c",
+      "training/sft.py": "f34b650d01ec236fc95665c03fed7023f3bdb14e15d5b3e11e7d87ef675175cd"
+    },
+    "package_sha256": "587e84c9db7b2558012fc3028442fa42200406589027f905992268735a96817e"
+  },
+  "hardware": {
+    "device": "mps",
+    "os": "macOS-26.6.2-arm64-arm-64bit",
+    "architecture": "arm64",
+    "python": "3.12.14",
+    "cuda_available": false,
+    "mps_available": true,
+    "packages": {
+      "minionerec": "0.1.0",
+      "torch": "2.8.0",
+      "transformers": "4.57.1",
+      "datasets": "4.2.0",
+      "accelerate": "1.10.1",
+      "numpy": "2.5.5",
+      "pandas": "2.2.3",
+      "PyYAML": "6.0.5",
+      "psutil": "7.2.2"
+    }
+  },
+  "model_source": {
+    "reference": "Qwen/Qwen2.5-0.5B",
+    "resolved_path": "local-cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B/snapshots/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "files": {
+      "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+      "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+      "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "c91efca15ceff6e9ee9424db58a6f59cd41294e550a86cbd07e3c1fb500b34f9",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  },
+  "checkpoint": {
+    "reference": "outputs/mac/acceptance-20261222/weighted-smoke/final_checkpoint",
+    "resolved_path": "outputs/mac/acceptance-20261222/weighted-smoke/final_checkpoint",
+    "files": {
+      "added_tokens.json": "7a217495d8ecb88923d6b300613e1de98a81a951c44527e66e765d66a4ce8898",
+      "config.json": "987cec58c1d8e1767d8f244e3d3002271c25383b3af6cb4a5bdeb7644895b5df",
+      "generation_config.json": "ce8f331663b06a8432e8531185822a55f95cc92cde3ff9518e05e0c73d6918d3",
+      "model.safetensors": "903ab9e8a108da3bb4b5ee4d8d4ed28b390fb1ede5f4b8c85bf77ac502255535",
+      "special_tokens_map.json": "c38d61e37b7f3e0745e06e4add127714e06d089277596438574cab18f5c8c13a",
+      "tokenizer.json": "32befd137cd9bace5c913fcb38d7f752e3b02dcbb168b1a5766142036dec0246",
+      "tokenizer_config.json": "f6a689d415460b90a7081b51ae17ec336ea08a110e0a8042cc6ecc1058051d24",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  },
+  "prepared_manifest_sha256": "3c88904bc39df8bd1b3b0c967e538e6e043ce42383e4869975569b02c56b49f5",
+  "model_seed": 42,
+  "data_seed": 42,
+  "actual": {
+    "optimizer_updates": 2,
+    "sample_exposures": 4,
+    "actual_epochs": 0.16666666666666666,
+    "effective_batch_size": 2,
+    "actual_sid_positive_positions": 3,
+    "actual_sid_positive_covered_tokens": 3
+  },
+  "validation": {
+    "eval_loss": 6.655243873596191,
+    "eval_runtime": 1.2524,
+    "eval_samples_per_second": 6.388,
+    "eval_steps_per_second": 6.388,
+    "epoch": 0.16666666666666666
+  },
+  "timing": {
+    "loading_seconds": 19.81395304016769,
+    "training_seconds": 4.651172167621553,
+    "validation_seconds": 1.2539343750104308,
+    "training_exposures_per_second": 0.8599982662102702
+  },
+  "memory": {
+    "unit": "MiB",
+    "sampling": "current allocation at measurement time",
+    "mps_current_allocated_mib": 5685.079833984375,
+    "mps_driver_allocated_mib": 11613.9375,
+    "process_rss_mib": 738.28125
+  },
+  "checkpoint_selection": "last update; no test selection"
+}

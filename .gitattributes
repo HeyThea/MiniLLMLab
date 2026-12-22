@@ -1,0 +1,3 @@
+# Frozen baseline artifacts are hashed byte for byte; preserve original line endings.
+data/baselines/** -text
+data/baselines/**/*.csv whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

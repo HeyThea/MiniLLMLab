@@ -1,0 +1,747 @@
+{
+  "samples": 32,
+  "test_identity_sha256": "6f51b58b45e6d0c7582c3ffe573eccd9478ac8b148a49102ab6695fe768e826a",
+  "protocol": {
+    "metric_unit": "complete SID",
+    "candidate_filter": "none",
+    "prompt_style": "shared",
+    "top_k": 10,
+    "num_beams": 10,
+    "cutoff_len": 256
+  },
+  "catalog": {
+    "items": 3686,
+    "unique_sids": 3670,
+    "sid_tokens": 560,
+    "semantic_lengths": [
+      3
+    ],
+    "collision_groups": 15,
+    "items_in_collision_groups": 31,
+    "metric_unit": "complete SID; colliding items cannot be distinguished",
+    "catalog_sha256": "4f4af29e079aba046fd142a4048c5928824b037f23bd14a558f9d271372729d4"
+  },
+  "entries": [
+    {
+      "name": "outputs/mac/acceptance-20261222/history-ablation/original",
+      "metrics": {
+        "samples": 32,
+        "metric_unit": "complete SID",
+        "HR@1": 0.0625,
+        "NDCG@1": 0.0625,
+        "HR@3": 0.125,
+        "NDCG@3": 0.09784155479910805,
+        "HR@5": 0.125,
+        "NDCG@5": 0.09784155479910805,
+        "HR@10": 0.15625,
+        "NDCG@10": 0.10769983219866207,
+        "diagnostics": {
+          "distinct_candidate_sids": 164,
+          "catalog_candidate_coverage": 0.0446866485013624,
+          "distinct_top10_sets": 30,
+          "distinct_top1_sids": 25,
+          "hits": 5,
+          "distinct_hit_sids": 3,
+          "top1_max_share": 0.125,
+          "hit_max_item_share": 0.6,
+          "hit_rank_counts": {
+            "1": 2,
+            "2": 1,
+            "3": 1,
+            "8": 1
+          }
+        }
+      },
+      "paired_vs_popularity": {
+        "HR@1": {
+          "metric": "HR@1",
+          "difference": -0.03125,
+          "normal_approximation_95_interval": [
+            -0.0925,
+            0.03
+          ],
+          "samples": 32
+        },
+        "HR@10": {
+          "metric": "HR@10",
+          "difference": 0.0625,
+          "normal_approximation_95_interval": [
+            -0.022712022095930914,
+            0.14771202209593093
+          ],
+          "samples": 32
+        }
+      },
+      "manifest": {
+        "schema_version": 1,
+        "stage": "evaluate",
+        "status": "complete",
+        "config_sha256": "f638cf63bbb667dd0f18d3180c48b7781390fce4e72a587125de88b40913bb6a",
+        "environment": {
+          "minionerec": "0.1.0",
+          "torch": "2.8.0",
+          "transformers": "4.57.1",
+          "datasets": "4.2.0",
+          "accelerate": "1.10.1",
+          "numpy": "2.5.5",
+          "pandas": "2.2.3",
+          "PyYAML": "6.0.5",
+          "psutil": "7.2.2"
+        },
+        "source": {
+          "commit": "0cbd94de9ea58c59a6b05d4d1dbda7edf8d5b3b1",
+          "package_files": {
+            "__init__.py": "58cc98ab79212d31a8045e8eb3a3c8157c8edf2c43ac67407aad89f224336e87",
+            "__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+            "cli.py": "fdd6a41765b94152904c760b37c6fab33b7da795f9e17653676c3112ddbc5e16",
+            "configs/__init__.py": "d16f227679c01f01d4d1eec71cef7f2c5dd3eb6dd387739ff60f0c3cd498a7a0",
+            "configs/mac_baseline.yaml": "ee8ec521d24a48f745daff2bb792ca4c1c01dabfe74207d21e50882ac393a51d",
+            "configs/mac_smoke.yaml": "4a7b489a552f24b987c6043df6e313bc42ca252e4985b111b0eb74190de41872",
+            "core/__init__.py": "0957b35c5aa268d03ba8b292400b98b1726fe14f39c2fe1b1402aacb2d5b9db0",
+            "core/artifacts.py": "cd787a0e1b00d083907ef6e861a2594d1f81e3d9dde25504c8bc8528ca7c86ce",
+            "core/config.py": "eb7635761880cd1aa18510a79b1999baf9141123b72372f75f42dc806ed8ded1",
+            "core/device.py": "60894da398a895b020ee9c978e379db0dfcc23d4e3e339d4ac678087feb4d9f3",
+            "data/__init__.py": "83f7feef29ed57b21effd22798dd81e9f79954207f91dac80977dac22396f232",
+            "data/prepare.py": "0413c4b8f065857f22ae0df3ce02d8fe416593708d6a396fb3158a306b40d09c",
+            "data/tasks.py": "98631e5e105a6646ebd7a234935f1262ce7d414e5480903a35ab613f74e9e6a1",
+            "evaluation/__init__.py": "d65aec60d757e9fa8dc637a0b33d66a5584849cc47838d1af32cd212f3917e97",
+            "evaluation/compare.py": "eaea5337bc873b9de03158b973bb6d05169c5a3bcc68129311b3cd5cf7b39c04",
+            "evaluation/metrics.py": "5be8a9a2df4882e0a6965875b1a184e7bfa03f2f165cab1f54aafc91be8c0dd8",
+            "evaluation/runner.py": "98b99f7025a4b5fc169af6593905bf004185160c75858e9523c8e3575ba692db",
+            "sid/__init__.py": "b706a364b02bc07401fd5df8d63968cf4653e89b8ad33dedb33faafe0c892fea",
+            "sid/catalog.py": "008619bd3d8ae99e9f296aace48582d43ff219b76be6a66a7ad2eca4a63f53f9",
+            "sid/initialization.py": "83c1b96e0b88722c42077aa82358ac329f80460596dedc3ff573e8c3cfa659bc",
+            "training/__init__.py": "a169962245e6e945a900fa0cec4076ab2ea247684dbd557e0240d8051c4e5b9c",
+            "training/sft.py": "f34b650d01ec236fc95665c03fed7023f3bdb14e15d5b3e11e7d87ef675175cd"
+          },
+          "package_sha256": "064e8b1b8f13e993f0bcb7d7a171231055d7d3ed9866285c819ebf53acf9ffad"
+        },
+        "hardware": {
+          "device": "mps",
+          "os": "macOS-26.6.2-arm64-arm-64bit",
+          "architecture": "arm64",
+          "python": "3.12.14",
+          "cuda_available": false,
+          "mps_available": true,
+          "packages": {
+            "minionerec": "0.1.0",
+            "torch": "2.8.0",
+            "transformers": "4.57.1",
+            "datasets": "4.2.0",
+            "accelerate": "1.10.1",
+            "numpy": "2.5.5",
+            "pandas": "2.2.3",
+            "PyYAML": "6.0.5",
+            "psutil": "7.2.2"
+          }
+        },
+        "checkpoint": {
+          "reference": "outputs/mac/qwen05b-token-coverage-qwen-fresh-1epoch-20261221/final_checkpoint",
+          "resolved_path": "outputs/mac/qwen05b-token-coverage-qwen-fresh-1epoch-20261221/final_checkpoint",
+          "files": {
+            "added_tokens.json": "b8456165493362e8dcc9bc01afc942f987fd44fc8033e5bf6567317617ae6f60",
+            "config.json": "987cec58c1d8e1767d8f244e3d3002271c25383b3af6cb4a5bdeb7644895b5df",
+            "generation_config.json": "ce8f331663b06a8432e8531185822a55f95cc92cde3ff9518e05e0c73d6918d3",
+            "model.safetensors": "a2c3a2d25f25d28a144373ad5c3d33f050503e190088ed864385e3cd0cc2eb3b",
+            "special_tokens_map.json": "4e67c83aa309b1dfb21d0a46187e866afdfe33cb0ae5b4368792eac86b18dce1",
+            "tokenizer.json": "8307ba2c86dcc0e07459b2f0af8df18cd1084c6e969c5f07e00a560f2750c516",
+            "tokenizer_config.json": "2d2dc2d691c52308042f97acb827e2af1544c3621a5f3ab0df28f822c655e550",
+            "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          }
+        },
+        "test_identity_sha256": "6f51b58b45e6d0c7582c3ffe573eccd9478ac8b148a49102ab6695fe768e826a",
+        "catalog_sha256": "4f4af29e079aba046fd142a4048c5928824b037f23bd14a558f9d271372729d4",
+        "protocol": {
+          "metric_unit": "complete SID",
+          "candidate_filter": "none",
+          "prompt_style": "shared",
+          "history_mode": "original",
+          "top_k": 10,
+          "num_beams": 10,
+          "cutoff_len": 256
+        },
+        "sources": {
+          "train": {
+            "path": "data/Amazon/train/Industrial_and_Scientific_5_2016-10-2018-11.csv",
+            "sha256": "da5f2af4f5047e18023dd4792f65a48bd7c8eab90447dd682fb48ca255d25f8c"
+          },
+          "valid": {
+            "path": "data/Amazon/valid/Industrial_and_Scientific_5_2016-10-2018-11.csv",
+            "sha256": "12bbb02bced0bd754a8b4e0f9ca4086416e30d12b0b73a2c95e7b195dd67385a"
+          },
+          "test": {
+            "path": "data/Amazon/test/Industrial_and_Scientific_5_2016-10-2018-11.csv",
+            "sha256": "973dd1db4fd549f3f2b40a0f039dbae157ebb92c716197cc246401e4e82c3a46"
+          },
+          "index": {
+            "path": "data/Amazon/index/Industrial_and_Scientific.index.json",
+            "sha256": "53f1aefbe8b8aa774326c122606c6525300c5a325e7b78817739d465aeb335f8"
+          },
+          "items": {
+            "path": "data/Amazon/index/Industrial_and_Scientific.item.json",
+            "sha256": "937600c7a03652f55864a1d12d6e9fe8ca3e24ecc4e255a88216b25c5f949496"
+          }
+        },
+        "timing": {
+          "decode_seconds": 12.921358625404537,
+          "samples_per_second": 2.476519762951642,
+          "batch_latency": [
+            {
+              "batch_samples": 4,
+              "seconds": 1.9509098753333092
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.6054363325238228
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.570436124689877
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.6267374586313963
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.6317310417070985
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.5294227916747332
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.4685657499358058
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.5376728335395455
+            }
+          ]
+        },
+        "memory": {
+          "unit": "MiB",
+          "sampling": "current allocation at measurement time",
+          "mps_current_allocated_mib": 1886.499755859375,
+          "mps_driver_allocated_mib": 3850.1875,
+          "process_rss_mib": 779.765625
+        },
+        "prediction_sha256": "b0037073b1f84fcf2d1643cc445ff530511d395b0a18b3f80c131893e943b3c9",
+        "popularity_prediction_sha256": "01ac806076069c221929f099ea586af1e09bd668722478e05d6b2d699f7c3fd0"
+      }
+    },
+    {
+      "name": "outputs/mac/acceptance-20261222/history-ablation/removed",
+      "metrics": {
+        "samples": 32,
+        "metric_unit": "complete SID",
+        "HR@1": 0.0,
+        "NDCG@1": 0.0,
+        "HR@3": 0.0,
+        "NDCG@3": 0.0,
+        "HR@5": 0.0,
+        "NDCG@5": 0.0,
+        "HR@10": 0.0,
+        "NDCG@10": 0.0,
+        "diagnostics": {
+          "distinct_candidate_sids": 10,
+          "catalog_candidate_coverage": 0.0027247956403269754,
+          "distinct_top10_sets": 1,
+          "distinct_top1_sids": 1,
+          "hits": 0,
+          "distinct_hit_sids": 0,
+          "top1_max_share": 1.0,
+          "hit_max_item_share": 0,
+          "hit_rank_counts": {}
+        }
+      },
+      "paired_vs_popularity": {
+        "HR@1": {
+          "metric": "HR@1",
+          "difference": -0.09375,
+          "normal_approximation_95_interval": [
+            -0.1963588623318291,
+            0.008858862331829101
+          ],
+          "samples": 32
+        },
+        "HR@10": {
+          "metric": "HR@10",
+          "difference": -0.09375,
+          "normal_approximation_95_interval": [
+            -0.1963588623318291,
+            0.008858862331829101
+          ],
+          "samples": 32
+        }
+      },
+      "manifest": {
+        "schema_version": 1,
+        "stage": "evaluate",
+        "status": "complete",
+        "config_sha256": "ebf54a1f79635febbc97a3381851bb170780e03a6b398032b1da406b5a75e51b",
+        "environment": {
+          "minionerec": "0.1.0",
+          "torch": "2.8.0",
+          "transformers": "4.57.1",
+          "datasets": "4.2.0",
+          "accelerate": "1.10.1",
+          "numpy": "2.5.5",
+          "pandas": "2.2.3",
+          "PyYAML": "6.0.5",
+          "psutil": "7.2.2"
+        },
+        "source": {
+          "commit": "0cbd94de9ea58c59a6b05d4d1dbda7edf8d5b3b1",
+          "package_files": {
+            "__init__.py": "58cc98ab79212d31a8045e8eb3a3c8157c8edf2c43ac67407aad89f224336e87",
+            "__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+            "cli.py": "fdd6a41765b94152904c760b37c6fab33b7da795f9e17653676c3112ddbc5e16",
+            "configs/__init__.py": "d16f227679c01f01d4d1eec71cef7f2c5dd3eb6dd387739ff60f0c3cd498a7a0",
+            "configs/mac_baseline.yaml": "ee8ec521d24a48f745daff2bb792ca4c1c01dabfe74207d21e50882ac393a51d",
+            "configs/mac_smoke.yaml": "4a7b489a552f24b987c6043df6e313bc42ca252e4985b111b0eb74190de41872",
+            "core/__init__.py": "0957b35c5aa268d03ba8b292400b98b1726fe14f39c2fe1b1402aacb2d5b9db0",
+            "core/artifacts.py": "cd787a0e1b00d083907ef6e861a2594d1f81e3d9dde25504c8bc8528ca7c86ce",
+            "core/config.py": "eb7635761880cd1aa18510a79b1999baf9141123b72372f75f42dc806ed8ded1",
+            "core/device.py": "60894da398a895b020ee9c978e379db0dfcc23d4e3e339d4ac678087feb4d9f3",
+            "data/__init__.py": "83f7feef29ed57b21effd22798dd81e9f79954207f91dac80977dac22396f232",
+            "data/prepare.py": "0413c4b8f065857f22ae0df3ce02d8fe416593708d6a396fb3158a306b40d09c",
+            "data/tasks.py": "98631e5e105a6646ebd7a234935f1262ce7d414e5480903a35ab613f74e9e6a1",
+            "evaluation/__init__.py": "d65aec60d757e9fa8dc637a0b33d66a5584849cc47838d1af32cd212f3917e97",
+            "evaluation/compare.py": "eaea5337bc873b9de03158b973bb6d05169c5a3bcc68129311b3cd5cf7b39c04",
+            "evaluation/metrics.py": "5be8a9a2df4882e0a6965875b1a184e7bfa03f2f165cab1f54aafc91be8c0dd8",
+            "evaluation/runner.py": "98b99f7025a4b5fc169af6593905bf004185160c75858e9523c8e3575ba692db",
+            "sid/__init__.py": "b706a364b02bc07401fd5df8d63968cf4653e89b8ad33dedb33faafe0c892fea",
+            "sid/catalog.py": "008619bd3d8ae99e9f296aace48582d43ff219b76be6a66a7ad2eca4a63f53f9",
+            "sid/initialization.py": "83c1b96e0b88722c42077aa82358ac329f80460596dedc3ff573e8c3cfa659bc",
+            "training/__init__.py": "a169962245e6e945a900fa0cec4076ab2ea247684dbd557e0240d8051c4e5b9c",
+            "training/sft.py": "f34b650d01ec236fc95665c03fed7023f3bdb14e15d5b3e11e7d87ef675175cd"
+          },
+          "package_sha256": "064e8b1b8f13e993f0bcb7d7a171231055d7d3ed9866285c819ebf53acf9ffad"
+        },
+        "hardware": {
+          "device": "mps",
+          "os": "macOS-26.6.2-arm64-arm-64bit",
+          "architecture": "arm64",
+          "python": "3.12.14",
+          "cuda_available": false,
+          "mps_available": true,
+          "packages": {
+            "minionerec": "0.1.0",
+            "torch": "2.8.0",
+            "transformers": "4.57.1",
+            "datasets": "4.2.0",
+            "accelerate": "1.10.1",
+            "numpy": "2.5.5",
+            "pandas": "2.2.3",
+            "PyYAML": "6.0.5",
+            "psutil": "7.2.2"
+          }
+        },
+        "checkpoint": {
+          "reference": "outputs/mac/qwen05b-token-coverage-qwen-fresh-1epoch-20261221/final_checkpoint",
+          "resolved_path": "outputs/mac/qwen05b-token-coverage-qwen-fresh-1epoch-20261221/final_checkpoint",
+          "files": {
+            "added_tokens.json": "b8456165493362e8dcc9bc01afc942f987fd44fc8033e5bf6567317617ae6f60",
+            "config.json": "987cec58c1d8e1767d8f244e3d3002271c25383b3af6cb4a5bdeb7644895b5df",
+            "generation_config.json": "ce8f331663b06a8432e8531185822a55f95cc92cde3ff9518e05e0c73d6918d3",
+            "model.safetensors": "a2c3a2d25f25d28a144373ad5c3d33f050503e190088ed864385e3cd0cc2eb3b",
+            "special_tokens_map.json": "4e67c83aa309b1dfb21d0a46187e866afdfe33cb0ae5b4368792eac86b18dce1",
+            "tokenizer.json": "8307ba2c86dcc0e07459b2f0af8df18cd1084c6e969c5f07e00a560f2750c516",
+            "tokenizer_config.json": "2d2dc2d691c52308042f97acb827e2af1544c3621a5f3ab0df28f822c655e550",
+            "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          }
+        },
+        "test_identity_sha256": "6f51b58b45e6d0c7582c3ffe573eccd9478ac8b148a49102ab6695fe768e826a",
+        "catalog_sha256": "4f4af29e079aba046fd142a4048c5928824b037f23bd14a558f9d271372729d4",
+        "protocol": {
+          "metric_unit": "complete SID",
+          "candidate_filter": "none",
+          "prompt_style": "shared",
+          "history_mode": "removed",
+          "top_k": 10,
+          "num_beams": 10,
+          "cutoff_len": 256
+        },
+        "sources": {
+          "train": {
+            "path": "data/Amazon/train/Industrial_and_Scientific_5_2016-10-2018-11.csv",
+            "sha256": "da5f2af4f5047e18023dd4792f65a48bd7c8eab90447dd682fb48ca255d25f8c"
+          },
+          "valid": {
+            "path": "data/Amazon/valid/Industrial_and_Scientific_5_2016-10-2018-11.csv",
+            "sha256": "12bbb02bced0bd754a8b4e0f9ca4086416e30d12b0b73a2c95e7b195dd67385a"
+          },
+          "test": {
+            "path": "data/Amazon/test/Industrial_and_Scientific_5_2016-10-2018-11.csv",
+            "sha256": "973dd1db4fd549f3f2b40a0f039dbae157ebb92c716197cc246401e4e82c3a46"
+          },
+          "index": {
+            "path": "data/Amazon/index/Industrial_and_Scientific.index.json",
+            "sha256": "53f1aefbe8b8aa774326c122606c6525300c5a325e7b78817739d465aeb335f8"
+          },
+          "items": {
+            "path": "data/Amazon/index/Industrial_and_Scientific.item.json",
+            "sha256": "937600c7a03652f55864a1d12d6e9fe8ca3e24ecc4e255a88216b25c5f949496"
+          }
+        },
+        "timing": {
+          "decode_seconds": 8.955893625505269,
+          "samples_per_second": 3.573066110216851,
+          "batch_latency": [
+            {
+              "batch_samples": 4,
+              "seconds": 1.290167541243136
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.110311457887292
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.0892282500863075
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.0937814582139254
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.0943392924964428
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.0899295415729284
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.0926755405962467
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.0950022917240858
+            }
+          ]
+        },
+        "memory": {
+          "unit": "MiB",
+          "sampling": "current allocation at measurement time",
+          "mps_current_allocated_mib": 1886.499755859375,
+          "mps_driver_allocated_mib": 3858.265625,
+          "process_rss_mib": 850.265625
+        },
+        "prediction_sha256": "d5177c67d4b50a8915e24739ba5513fc7fbd1e6373d1377b5ebed09b9d836b4f",
+        "popularity_prediction_sha256": "01ac806076069c221929f099ea586af1e09bd668722478e05d6b2d699f7c3fd0"
+      }
+    },
+    {
+      "name": "outputs/mac/acceptance-20261222/history-ablation/permuted",
+      "metrics": {
+        "samples": 32,
+        "metric_unit": "complete SID",
+        "HR@1": 0.0625,
+        "NDCG@1": 0.0625,
+        "HR@3": 0.09375,
+        "NDCG@3": 0.078125,
+        "HR@5": 0.09375,
+        "NDCG@5": 0.078125,
+        "HR@10": 0.09375,
+        "NDCG@10": 0.078125,
+        "diagnostics": {
+          "distinct_candidate_sids": 169,
+          "catalog_candidate_coverage": 0.046049046321525886,
+          "distinct_top10_sets": 29,
+          "distinct_top1_sids": 22,
+          "hits": 3,
+          "distinct_hit_sids": 1,
+          "top1_max_share": 0.15625,
+          "hit_max_item_share": 1.0,
+          "hit_rank_counts": {
+            "1": 2,
+            "3": 1
+          }
+        }
+      },
+      "paired_vs_popularity": {
+        "HR@1": {
+          "metric": "HR@1",
+          "difference": -0.03125,
+          "normal_approximation_95_interval": [
+            -0.0925,
+            0.03
+          ],
+          "samples": 32
+        },
+        "HR@10": {
+          "metric": "HR@10",
+          "difference": 0.0,
+          "normal_approximation_95_interval": [
+            0.0,
+            0.0
+          ],
+          "samples": 32
+        }
+      },
+      "manifest": {
+        "schema_version": 1,
+        "stage": "evaluate",
+        "status": "complete",
+        "config_sha256": "cb7fb990e5e6a45af7303257315885e8f87ec7d53a2f3601bf90ad46c2055b60",
+        "environment": {
+          "minionerec": "0.1.0",
+          "torch": "2.8.0",
+          "transformers": "4.57.1",
+          "datasets": "4.2.0",
+          "accelerate": "1.10.1",
+          "numpy": "2.5.5",
+          "pandas": "2.2.3",
+          "PyYAML": "6.0.5",
+          "psutil": "7.2.2"
+        },
+        "source": {
+          "commit": "0cbd94de9ea58c59a6b05d4d1dbda7edf8d5b3b1",
+          "package_files": {
+            "__init__.py": "58cc98ab79212d31a8045e8eb3a3c8157c8edf2c43ac67407aad89f224336e87",
+            "__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+            "cli.py": "fdd6a41765b94152904c760b37c6fab33b7da795f9e17653676c3112ddbc5e16",
+            "configs/__init__.py": "d16f227679c01f01d4d1eec71cef7f2c5dd3eb6dd387739ff60f0c3cd498a7a0",
+            "configs/mac_baseline.yaml": "ee8ec521d24a48f745daff2bb792ca4c1c01dabfe74207d21e50882ac393a51d",
+            "configs/mac_smoke.yaml": "4a7b489a552f24b987c6043df6e313bc42ca252e4985b111b0eb74190de41872",
+            "core/__init__.py": "0957b35c5aa268d03ba8b292400b98b1726fe14f39c2fe1b1402aacb2d5b9db0",
+            "core/artifacts.py": "60d1a4a0011983b7fa0e9062c51829b2dd45ec7cce9e24b257f4ab61cd3fce04",
+            "core/config.py": "eb7635761880cd1aa18510a79b1999baf9141123b72372f75f42dc806ed8ded1",
+            "core/device.py": "60894da398a895b020ee9c978e379db0dfcc23d4e3e339d4ac678087feb4d9f3",
+            "data/__init__.py": "83f7feef29ed57b21effd22798dd81e9f79954207f91dac80977dac22396f232",
+            "data/prepare.py": "0413c4b8f065857f22ae0df3ce02d8fe416593708d6a396fb3158a306b40d09c",
+            "data/tasks.py": "98631e5e105a6646ebd7a234935f1262ce7d414e5480903a35ab613f74e9e6a1",
+            "evaluation/__init__.py": "d65aec60d757e9fa8dc637a0b33d66a5584849cc47838d1af32cd212f3917e97",
+            "evaluation/compare.py": "eaea5337bc873b9de03158b973bb6d05169c5a3bcc68129311b3cd5cf7b39c04",
+            "evaluation/metrics.py": "5be8a9a2df4882e0a6965875b1a184e7bfa03f2f165cab1f54aafc91be8c0dd8",
+            "evaluation/runner.py": "47c23c8b6498995a5453976a975e6de5c571cb385aefd9014127a6c53f4c8e58",
+            "sid/__init__.py": "b706a364b02bc07401fd5df8d63968cf4653e89b8ad33dedb33faafe0c892fea",
+            "sid/catalog.py": "008619bd3d8ae99e9f296aace48582d43ff219b76be6a66a7ad2eca4a63f53f9",
+            "sid/initialization.py": "83c1b96e0b88722c42077aa82358ac329f80460596dedc3ff573e8c3cfa659bc",
+            "training/__init__.py": "a169962245e6e945a900fa0cec4076ab2ea247684dbd557e0240d8051c4e5b9c",
+            "training/sft.py": "f34b650d01ec236fc95665c03fed7023f3bdb14e15d5b3e11e7d87ef675175cd"
+          },
+          "package_sha256": "587e84c9db7b2558012fc3028442fa42200406589027f905992268735a96817e"
+        },
+        "hardware": {
+          "device": "mps",
+          "os": "macOS-26.6.2-arm64-arm-64bit",
+          "architecture": "arm64",
+          "python": "3.12.14",
+          "cuda_available": false,
+          "mps_available": true,
+          "packages": {
+            "minionerec": "0.1.0",
+            "torch": "2.8.0",
+            "transformers": "4.57.1",
+            "datasets": "4.2.0",
+            "accelerate": "1.10.1",
+            "numpy": "2.5.5",
+            "pandas": "2.2.3",
+            "PyYAML": "6.0.5",
+            "psutil": "7.2.2"
+          }
+        },
+        "checkpoint": {
+          "reference": "outputs/mac/qwen05b-token-coverage-qwen-fresh-1epoch-20261221/final_checkpoint",
+          "resolved_path": "outputs/mac/qwen05b-token-coverage-qwen-fresh-1epoch-20261221/final_checkpoint",
+          "files": {
+            "added_tokens.json": "b8456165493362e8dcc9bc01afc942f987fd44fc8033e5bf6567317617ae6f60",
+            "config.json": "987cec58c1d8e1767d8f244e3d3002271c25383b3af6cb4a5bdeb7644895b5df",
+            "generation_config.json": "ce8f331663b06a8432e8531185822a55f95cc92cde3ff9518e05e0c73d6918d3",
+            "model.safetensors": "a2c3a2d25f25d28a144373ad5c3d33f050503e190088ed864385e3cd0cc2eb3b",
+            "special_tokens_map.json": "4e67c83aa309b1dfb21d0a46187e866afdfe33cb0ae5b4368792eac86b18dce1",
+            "tokenizer.json": "8307ba2c86dcc0e07459b2f0af8df18cd1084c6e969c5f07e00a560f2750c516",
+            "tokenizer_config.json": "2d2dc2d691c52308042f97acb827e2af1544c3621a5f3ab0df28f822c655e550",
+            "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          }
+        },
+        "test_identity_sha256": "6f51b58b45e6d0c7582c3ffe573eccd9478ac8b148a49102ab6695fe768e826a",
+        "catalog_sha256": "4f4af29e079aba046fd142a4048c5928824b037f23bd14a558f9d271372729d4",
+        "protocol": {
+          "metric_unit": "complete SID",
+          "candidate_filter": "none",
+          "prompt_style": "shared",
+          "history_mode": "permuted",
+          "top_k": 10,
+          "num_beams": 10,
+          "cutoff_len": 256
+        },
+        "sources": {
+          "train": {
+            "path": "data/Amazon/train/Industrial_and_Scientific_5_2016-10-2018-11.csv",
+            "sha256": "da5f2af4f5047e18023dd4792f65a48bd7c8eab90447dd682fb48ca255d25f8c"
+          },
+          "valid": {
+            "path": "data/Amazon/valid/Industrial_and_Scientific_5_2016-10-2018-11.csv",
+            "sha256": "12bbb02bced0bd754a8b4e0f9ca4086416e30d12b0b73a2c95e7b195dd67385a"
+          },
+          "test": {
+            "path": "data/Amazon/test/Industrial_and_Scientific_5_2016-10-2018-11.csv",
+            "sha256": "973dd1db4fd549f3f2b40a0f039dbae157ebb92c716197cc246401e4e82c3a46"
+          },
+          "index": {
+            "path": "data/Amazon/index/Industrial_and_Scientific.index.json",
+            "sha256": "53f1aefbe8b8aa774326c122606c6525300c5a325e7b78817739d465aeb335f8"
+          },
+          "items": {
+            "path": "data/Amazon/index/Industrial_and_Scientific.item.json",
+            "sha256": "937600c7a03652f55864a1d12d6e9fe8ca3e24ecc4e255a88216b25c5f949496"
+          }
+        },
+        "timing": {
+          "decode_seconds": 12.300529542379081,
+          "samples_per_second": 2.601514015290986,
+          "batch_latency": [
+            {
+              "batch_samples": 4,
+              "seconds": 1.6765737095847726
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.609769208356738
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.4895800836384296
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.532767666503787
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.6365325832739472
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.389385792426765
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.5232039168477058
+            },
+            {
+              "batch_samples": 4,
+              "seconds": 1.442291583865881
+            }
+          ]
+        },
+        "memory": {
+          "unit": "MiB",
+          "sampling": "current allocation at measurement time",
+          "mps_current_allocated_mib": 1886.499755859375,
+          "mps_driver_allocated_mib": 3858.265625,
+          "process_rss_mib": 941.46875
+        },
+        "prediction_sha256": "3c07bfdf9437e369d03a0d1e4e3bb22904f443f40eb75f1b050bce4df9907783",
+        "popularity_prediction_sha256": "01ac806076069c221929f099ea586af1e09bd668722478e05d6b2d699f7c3fd0"
+      }
+    }
+  ],
+  "popularity": {
+    "samples": 32,
+    "metric_unit": "complete SID",
+    "HR@1": 0.09375,
+    "NDCG@1": 0.09375,
+    "HR@3": 0.09375,
+    "NDCG@3": 0.09375,
+    "HR@5": 0.09375,
+    "NDCG@5": 0.09375,
+    "HR@10": 0.09375,
+    "NDCG@10": 0.09375,
+    "diagnostics": {
+      "distinct_candidate_sids": 10,
+      "catalog_candidate_coverage": 0.0027247956403269754,
+      "distinct_top10_sets": 1,
+      "distinct_top1_sids": 1,
+      "hits": 3,
+      "distinct_hit_sids": 1,
+      "top1_max_share": 1.0,
+      "hit_max_item_share": 1.0,
+      "hit_rank_counts": {
+        "1": 3
+      }
+    }
+  },
+  "aggregation": "no averaging of different history modes",
+  "source_train_sha256": "da5f2af4f5047e18023dd4792f65a48bd7c8eab90447dd682fb48ca255d25f8c",
+  "history_effects": {
+    "original": {
+      "paired_vs_original": {
+        "HR@1": {
+          "metric": "HR@1",
+          "difference": 0.0,
+          "normal_approximation_95_interval": [
+            0.0,
+            0.0
+          ],
+          "samples": 32
+        },
+        "HR@10": {
+          "metric": "HR@10",
+          "difference": 0.0,
+          "normal_approximation_95_interval": [
+            0.0,
+            0.0
+          ],
+          "samples": 32
+        }
+      },
+      "changed_top1_samples": 0,
+      "changed_top10_sets": 0
+    },
+    "removed": {
+      "paired_vs_original": {
+        "HR@1": {
+          "metric": "HR@1",
+          "difference": -0.0625,
+          "normal_approximation_95_interval": [
+            -0.14771202209593093,
+            0.022712022095930914
+          ],
+          "samples": 32
+        },
+        "HR@10": {
+          "metric": "HR@10",
+          "difference": -0.15625,
+          "normal_approximation_95_interval": [
+            -0.2840680331438964,
+            -0.028431966856103635
+          ],
+          "samples": 32
+        }
+      },
+      "changed_top1_samples": 32,
+      "changed_top10_sets": 32
+    },
+    "permuted": {
+      "paired_vs_original": {
+        "HR@1": {
+          "metric": "HR@1",
+          "difference": 0.0,
+          "normal_approximation_95_interval": [
+            0.0,
+            0.0
+          ],
+          "samples": 32
+        },
+        "HR@10": {
+          "metric": "HR@10",
+          "difference": -0.0625,
+          "normal_approximation_95_interval": [
+            -0.14771202209593093,
+            0.022712022095930914
+          ],
+          "samples": 32
+        }
+      },
+      "changed_top1_samples": 15,
+      "changed_top10_sets": 29
+    }
+  }
+}

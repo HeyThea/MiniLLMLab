@@ -1,0 +1,82 @@
+name: MiniMacOneRec package, CPU and Mac/MPS checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -e ".[train,dev,faiss]"
+      - run: python -m build --wheel --outdir /tmp/minimaconerec-wheel
+      - run: minimaconerec --help
+      - run: minimaconerec doctor --device cpu
+      - run: minionerec --help
+      - run: python -m pytest tests
+      - run: python -m pytest sid_generation/tests
+  mps:
+    name: Mac/MPS training and inference
+    # Run repository code on the Mac; fork pull requests use the hosted CPU job.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, macOS, ARM64, mps]
+    timeout-minutes: 30
+    env:
+      PYTORCH_ENABLE_MPS_FALLBACK: "0"
+      MPS_OUTPUT_DIR: ${{ runner.temp }}/minimaconerec-mps-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: arm64
+          cache: pip
+      - name: Create isolated Python environment
+        run: |
+          mkdir -p "$MPS_OUTPUT_DIR"
+          python -m venv "$MPS_OUTPUT_DIR/venv"
+          printf '%s\n' "$MPS_OUTPUT_DIR/venv/bin" >> "$GITHUB_PATH"
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[train,dev,faiss]"
+      - name: Require Apple Silicon and a working MPS backend
+        run: |
+          python -c 'import platform; assert platform.system() == "Darwin" and platform.machine() == "arm64", "Apple Silicon macOS is required"'
+          minimaconerec doctor --device mps > "$MPS_OUTPUT_DIR/hardware.json"
+          cat "$MPS_OUTPUT_DIR/hardware.json"
+      - name: Build wheel and check CLI
+        run: |
+          python -m build --wheel --outdir "$MPS_OUTPUT_DIR/wheels"
+          minimaconerec --help
+      - name: Run application tests including MPS parity
+        run: python -m pytest tests --junitxml="$MPS_OUTPUT_DIR/application-tests.xml"
+      - name: Run SID tests in a separate process
+        run: python -m pytest sid_generation/tests --junitxml="$MPS_OUTPUT_DIR/sid-tests.xml"
+      - name: Cache the smoke model
+        run: |
+          python -c 'from huggingface_hub import snapshot_download; snapshot_download("Qwen/Qwen2.5-0.5B", allow_patterns=["*.json", "*.safetensors", "*.txt"])'
+      - name: Prepare smoke data
+        run: minimaconerec prepare --config mac_smoke --device mps --output-dir "$MPS_OUTPUT_DIR"
+      - name: Train two optimizer updates on MPS
+        run: minimaconerec train --config mac_smoke --device mps --output-dir "$MPS_OUTPUT_DIR"
+      - name: Decode four samples on MPS
+        run: minimaconerec evaluate --config mac_smoke --device mps --output-dir "$MPS_OUTPUT_DIR"
+      - name: Verify training and prediction artifacts
+        run: python .github/scripts/check_mps_results.py "$MPS_OUTPUT_DIR"
+      - name: Upload Mac/MPS evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-mps-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.MPS_OUTPUT_DIR }}/*.json
+            ${{ env.MPS_OUTPUT_DIR }}/*.jsonl
+            ${{ env.MPS_OUTPUT_DIR }}/*.yaml
+            ${{ env.MPS_OUTPUT_DIR }}/*.xml
+            ${{ env.MPS_OUTPUT_DIR }}/report.md
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,44 @@
+model: Qwen/Qwen2.5-0.5B
+local_files_only: true
+device: mps
+dtype: float32
+attention: eager
+seed: 42
+data_seed: 42
+threads: 4
+output_dir: outputs/mac/baseline
+data:
+  train: data/Amazon/train/Industrial_and_Scientific_5_2016-10-2018-11.csv
+  valid: data/Amazon/valid/Industrial_and_Scientific_5_2016-10-2018-11.csv
+  test: data/Amazon/test/Industrial_and_Scientific_5_2016-10-2018-11.csv
+  index: data/Amazon/index/Industrial_and_Scientific.index.json
+  items: data/Amazon/index/Industrial_and_Scientific.item.json
+  frozen_bundle: data/baselines/Industrial_and_Scientific_1000_seed42
+  samples_per_task: 1000
+  validation_samples: 128
+  test_samples: null
+  sampling: coverage
+  cutoff_len: 256
+sid:
+  layout: all_new
+  initialization: normal
+  standard_deviation: 0.02
+training:
+  max_steps: 375
+  micro_batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 0.00002
+  warmup_steps: 20
+  gradient_checkpointing: true
+  task_weights:
+    history_to_sid: 1
+    title_to_sid: 1
+    sid_to_title: 1
+    history_to_title: 1
+  sid_loss_weight: 1
+evaluation:
+  top_k: 10
+  num_beams: 10
+  batch_size: 4
+  prompt_style: shared
+  history_mode: original

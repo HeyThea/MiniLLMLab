@@ -1,0 +1,10 @@
+extends: mac_smoke
+workspace: ..
+output_dir: outputs/mac/weighted-smoke
+training:
+  sid_loss_weight: 0.5
+  task_weights:
+    history_to_sid: 2
+    title_to_sid: 1
+    sid_to_title: 1
+    history_to_title: 1

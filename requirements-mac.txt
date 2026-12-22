@@ -1,0 +1,11 @@
+# Install from the repository root with Python 3.12 on Apple Silicon.
+-e .[train,dev]
+torch==2.8.0
+transformers==4.57.1
+datasets==4.2.0
+accelerate==1.10.1
+numpy==2.5.5
+pandas==2.2.3
+PyYAML==6.0.5
+psutil==7.2.2
+fire==0.7.1

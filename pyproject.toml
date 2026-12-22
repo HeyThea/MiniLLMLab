@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minimaconerec"
+version = "0.1.0"
+description = "Reproducible generative recommendation experiments on CPU and Apple Silicon."
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26,<3", "PyYAML>=6,<7"]
+
+[project.optional-dependencies]
+train = [
+    "torch>=2.8,<2.9",
+    "transformers==4.57.1",
+    "datasets==4.2.0",
+    "accelerate==1.10.1",
+    "pandas>=2.2,<3",
+    "psutil>=6,<8",
+]
+dev = ["pytest>=8,<10", "build>=1,<2", "wheel>=0.45,<1", "openai==0.28.1", "fire==0.7.1"]
+cuda = ["bitsandbytes==0.48.1"]
+faiss = ["faiss-cpu==1.12.0"]
+
+[project.scripts]
+minimaconerec = "minionerec.cli:main"
+minionerec = "minionerec.cli:main"
+
+[tool.setuptools]
+packages = [
+    "minimaconerec",
+    "minionerec", "minionerec.core", "minionerec.configs",
+    "minionerec.data", "minionerec.sid", "minionerec.training",
+    "minionerec.evaluation", "sid_generation", "rq.flash_sid",
+]
+package-dir = {"" = "src", "sid_generation" = "sid_generation", "rq.flash_sid" = "rq/flash_sid"}
+
+[tool.setuptools.package-data]
+"minionerec.configs" = ["*.yaml"]
+
+[tool.pytest.ini_options]
+# Keep Torch and FAISS tests in separate processes on macOS.
+testpaths = ["tests"]
+markers = ["mps: requires a real Apple Silicon MPS backend"]

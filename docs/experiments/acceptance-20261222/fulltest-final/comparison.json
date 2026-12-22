@@ -1,0 +1,439 @@
+{
+  "samples": 4533,
+  "test_identity_sha256": "f6470713cfc4046886e032314cbca9648c8c903840a6c624c585ce2bb3bb5270",
+  "protocol": {
+    "metric_unit": "complete SID",
+    "candidate_filter": "none",
+    "prompt_style": "legacy_eval",
+    "history_mode": "original",
+    "top_k": 10,
+    "num_beams": 10,
+    "cutoff_len": null
+  },
+  "catalog": {
+    "items": 3686,
+    "unique_sids": 3670,
+    "sid_tokens": 560,
+    "semantic_lengths": [
+      3
+    ],
+    "collision_groups": 15,
+    "items_in_collision_groups": 31,
+    "metric_unit": "complete SID; colliding items cannot be distinguished",
+    "catalog_sha256": "4f4af29e079aba046fd142a4048c5928824b037f23bd14a558f9d271372729d4"
+  },
+  "entries": [
+    {
+      "name": "outputs/mac/qwen05b-fulltest-multiseed-20261221/coverage-seed42/predictions_full.jsonl",
+      "metrics": {
+        "samples": 4533,
+        "metric_unit": "complete SID",
+        "HR@1": 0.04213545113611295,
+        "NDCG@1": 0.04213545113611295,
+        "HR@3": 0.06640194131921465,
+        "NDCG@3": 0.05640608907220116,
+        "HR@5": 0.07765276858592543,
+        "NDCG@5": 0.06098086062266558,
+        "HR@10": 0.1028016765938672,
+        "NDCG@10": 0.06902183121848135,
+        "diagnostics": {
+          "distinct_candidate_sids": 2543,
+          "catalog_candidate_coverage": 0.6929155313351498,
+          "distinct_top10_sets": 4129,
+          "distinct_top1_sids": 1015,
+          "hits": 466,
+          "distinct_hit_sids": 133,
+          "top1_max_share": 0.1815574674608427,
+          "hit_max_item_share": 0.38197424892703863,
+          "hit_rank_counts": {
+            "1": 191,
+            "2": 74,
+            "3": 36,
+            "4": 23,
+            "5": 28,
+            "6": 21,
+            "7": 24,
+            "8": 27,
+            "9": 26,
+            "10": 16
+          }
+        }
+      },
+      "paired_vs_popularity": {
+        "HR@1": {
+          "metric": "HR@1",
+          "difference": -0.001985440105890139,
+          "normal_approximation_95_interval": [
+            -0.006287700188919684,
+            0.0023168199771394066
+          ],
+          "samples": 4533
+        },
+        "HR@10": {
+          "metric": "HR@10",
+          "difference": 0.04191484667990293,
+          "normal_approximation_95_interval": [
+            0.03368684735064472,
+            0.05014284600916114
+          ],
+          "samples": 4533
+        }
+      },
+      "manifest": {
+        "status": "complete",
+        "legacy_predictions_reused": true,
+        "protocol": {
+          "metric_unit": "complete SID",
+          "candidate_filter": "none",
+          "prompt_style": "legacy_eval",
+          "history_mode": "original",
+          "top_k": 10,
+          "num_beams": 10,
+          "cutoff_len": null
+        },
+        "catalog_sha256": "4f4af29e079aba046fd142a4048c5928824b037f23bd14a558f9d271372729d4",
+        "original_summary": {
+          "group": "coverage",
+          "model_seed": 42,
+          "test_samples": 4533,
+          "test_selection": "all original test CSV rows in source order",
+          "test_csv_sha256": "973dd1db4fd549f3f2b40a0f039dbae157ebb92c716197cc246401e4e82c3a46",
+          "test_identity_sha256": "473d75819dd14721fe973faab47632c26dbd208f2947863887511aa9c3e582db",
+          "checkpoint": "outputs/mac/qwen05b-token-coverage-qwen-fresh-1epoch-20261221/final_checkpoint",
+          "device": "mps",
+          "dtype": "float32",
+          "attention": "eager",
+          "num_beams": 10,
+          "evaluation_batch_size": 16,
+          "prompt_style": "EvalSidDataset",
+          "constraint_suffix": "newline then EOS",
+          "model": {
+            "HR@1": 0.04213545113611295,
+            "NDCG@1": 0.04213545113611295,
+            "HR@3": 0.06640194131921465,
+            "NDCG@3": 0.05640608907220116,
+            "HR@5": 0.07765276858592543,
+            "NDCG@5": 0.06098086062266558,
+            "HR@10": 0.1028016765938672,
+            "NDCG@10": 0.06902183121848135
+          },
+          "popularity_on_same_samples": {
+            "HR@1": 0.04412089124200309,
+            "NDCG@1": 0.04412089124200309,
+            "HR@3": 0.045885726891683215,
+            "NDCG@3": 0.04520549487646155,
+            "HR@5": 0.0472093536289433,
+            "NDCG@5": 0.045717543595501314,
+            "HR@10": 0.06088682991396426,
+            "NDCG@10": 0.05005553226370286
+          },
+          "first128_model": {
+            "HR@1": 0.109375,
+            "NDCG@1": 0.109375,
+            "HR@3": 0.15625,
+            "NDCG@3": 0.13792694349888507,
+            "HR@5": 0.15625,
+            "NDCG@5": 0.13792694349888507,
+            "HR@10": 0.1875,
+            "NDCG@10": 0.14795164302323174
+          },
+          "invalid_predictions": 0,
+          "duplicate_predictions": 0,
+          "elapsed_seconds": 1632.0146301658824
+        },
+        "prediction_sha256": "be70ec8d7ae3c8e1addf8cef0eb94983976d9834e2272c57f7aaba8e7a693ee0"
+      }
+    },
+    {
+      "name": "outputs/mac/qwen05b-fulltest-multiseed-20261221/coverage-seed43/predictions_full.jsonl",
+      "metrics": {
+        "samples": 4533,
+        "metric_unit": "complete SID",
+        "HR@1": 0.038826384292962715,
+        "NDCG@1": 0.038826384292962715,
+        "HR@3": 0.055812927421133904,
+        "NDCG@3": 0.04887937495981882,
+        "HR@5": 0.06529891903816457,
+        "NDCG@5": 0.05281008574378844,
+        "HR@10": 0.08471211118464593,
+        "NDCG@10": 0.058997125215779246,
+        "diagnostics": {
+          "distinct_candidate_sids": 2307,
+          "catalog_candidate_coverage": 0.6286103542234333,
+          "distinct_top10_sets": 4007,
+          "distinct_top1_sids": 953,
+          "hits": 384,
+          "distinct_hit_sids": 104,
+          "top1_max_share": 0.21641297154202516,
+          "hit_max_item_share": 0.4192708333333333,
+          "hit_rank_counts": {
+            "1": 176,
+            "2": 54,
+            "3": 23,
+            "4": 27,
+            "5": 16,
+            "6": 19,
+            "7": 19,
+            "8": 10,
+            "9": 19,
+            "10": 21
+          }
+        }
+      },
+      "paired_vs_popularity": {
+        "HR@1": {
+          "metric": "HR@1",
+          "difference": -0.005294506949040371,
+          "normal_approximation_95_interval": [
+            -0.009949395196335337,
+            -0.0006396187017454055
+          ],
+          "samples": 4533
+        },
+        "HR@10": {
+          "metric": "HR@10",
+          "difference": 0.02382528127068167,
+          "normal_approximation_95_interval": [
+            0.016367521987838956,
+            0.03128304055352438
+          ],
+          "samples": 4533
+        }
+      },
+      "manifest": {
+        "status": "complete",
+        "legacy_predictions_reused": true,
+        "protocol": {
+          "metric_unit": "complete SID",
+          "candidate_filter": "none",
+          "prompt_style": "legacy_eval",
+          "history_mode": "original",
+          "top_k": 10,
+          "num_beams": 10,
+          "cutoff_len": null
+        },
+        "catalog_sha256": "4f4af29e079aba046fd142a4048c5928824b037f23bd14a558f9d271372729d4",
+        "original_summary": {
+          "group": "coverage",
+          "model_seed": 43,
+          "test_samples": 4533,
+          "test_selection": "all original test CSV rows in source order",
+          "test_csv_sha256": "973dd1db4fd549f3f2b40a0f039dbae157ebb92c716197cc246401e4e82c3a46",
+          "test_identity_sha256": "473d75819dd14721fe973faab47632c26dbd208f2947863887511aa9c3e582db",
+          "checkpoint": "outputs/mac/qwen05b-fulltest-multiseed-20261221/coverage-seed43/final_checkpoint",
+          "device": "mps",
+          "dtype": "float32",
+          "attention": "eager",
+          "num_beams": 10,
+          "evaluation_batch_size": 16,
+          "prompt_style": "EvalSidDataset",
+          "constraint_suffix": "newline then EOS",
+          "model": {
+            "HR@1": 0.038826384292962715,
+            "NDCG@1": 0.038826384292962715,
+            "HR@3": 0.055812927421133904,
+            "NDCG@3": 0.04887937495981882,
+            "HR@5": 0.06529891903816457,
+            "NDCG@5": 0.05281008574378844,
+            "HR@10": 0.08471211118464593,
+            "NDCG@10": 0.058997125215779246
+          },
+          "popularity_on_same_samples": {
+            "HR@1": 0.04412089124200309,
+            "NDCG@1": 0.04412089124200309,
+            "HR@3": 0.045885726891683215,
+            "NDCG@3": 0.04520549487646155,
+            "HR@5": 0.0472093536289433,
+            "NDCG@5": 0.045717543595501314,
+            "HR@10": 0.06088682991396426,
+            "NDCG@10": 0.05005553226370286
+          },
+          "first128_model": {
+            "HR@1": 0.0859375,
+            "NDCG@1": 0.0859375,
+            "HR@3": 0.1328125,
+            "NDCG@3": 0.11244366609933104,
+            "HR@5": 0.1328125,
+            "NDCG@5": 0.11244366609933104,
+            "HR@10": 0.1484375,
+            "NDCG@10": 0.11748485370422096
+          },
+          "invalid_predictions": 0,
+          "duplicate_predictions": 0,
+          "elapsed_seconds": 1788.7786572920159
+        },
+        "prediction_sha256": "883dc12470f7905b2315e457b82c452ca4c37ae49fff25ea73e62163c5504db5"
+      }
+    },
+    {
+      "name": "outputs/mac/qwen05b-fulltest-multiseed-20261221/coverage-seed44/predictions_full.jsonl",
+      "metrics": {
+        "samples": 4533,
+        "metric_unit": "complete SID",
+        "HR@1": 0.04632693580410324,
+        "NDCG@1": 0.04632693580410324,
+        "HR@3": 0.06485771012574454,
+        "NDCG@3": 0.05723869312895942,
+        "HR@5": 0.071475843812045,
+        "NDCG@5": 0.05991494930083291,
+        "HR@10": 0.08780057357158615,
+        "NDCG@10": 0.06515364912249856,
+        "diagnostics": {
+          "distinct_candidate_sids": 1961,
+          "catalog_candidate_coverage": 0.5343324250681198,
+          "distinct_top10_sets": 3941,
+          "distinct_top1_sids": 796,
+          "hits": 398,
+          "distinct_hit_sids": 100,
+          "top1_max_share": 0.23097286565188616,
+          "hit_max_item_share": 0.4547738693467337,
+          "hit_rank_counts": {
+            "1": 210,
+            "2": 57,
+            "3": 27,
+            "4": 12,
+            "5": 18,
+            "6": 16,
+            "7": 21,
+            "8": 7,
+            "9": 14,
+            "10": 16
+          }
+        }
+      },
+      "paired_vs_popularity": {
+        "HR@1": {
+          "metric": "HR@1",
+          "difference": 0.0022060445621001545,
+          "normal_approximation_95_interval": [
+            -0.0022456565397077233,
+            0.006657745663908032
+          ],
+          "samples": 4533
+        },
+        "HR@10": {
+          "metric": "HR@10",
+          "difference": 0.026913743657621884,
+          "normal_approximation_95_interval": [
+            0.019668512444315705,
+            0.03415897487092806
+          ],
+          "samples": 4533
+        }
+      },
+      "manifest": {
+        "status": "complete",
+        "legacy_predictions_reused": true,
+        "protocol": {
+          "metric_unit": "complete SID",
+          "candidate_filter": "none",
+          "prompt_style": "legacy_eval",
+          "history_mode": "original",
+          "top_k": 10,
+          "num_beams": 10,
+          "cutoff_len": null
+        },
+        "catalog_sha256": "4f4af29e079aba046fd142a4048c5928824b037f23bd14a558f9d271372729d4",
+        "original_summary": {
+          "group": "coverage",
+          "model_seed": 44,
+          "test_samples": 4533,
+          "test_selection": "all original test CSV rows in source order",
+          "test_csv_sha256": "973dd1db4fd549f3f2b40a0f039dbae157ebb92c716197cc246401e4e82c3a46",
+          "test_identity_sha256": "473d75819dd14721fe973faab47632c26dbd208f2947863887511aa9c3e582db",
+          "checkpoint": "outputs/mac/qwen05b-fulltest-multiseed-20261221/coverage-seed44/final_checkpoint",
+          "device": "mps",
+          "dtype": "float32",
+          "attention": "eager",
+          "num_beams": 10,
+          "evaluation_batch_size": 16,
+          "prompt_style": "EvalSidDataset",
+          "constraint_suffix": "newline then EOS",
+          "model": {
+            "HR@1": 0.04632693580410324,
+            "NDCG@1": 0.04632693580410324,
+            "HR@3": 0.06485771012574454,
+            "NDCG@3": 0.05723869312895942,
+            "HR@5": 0.071475843812045,
+            "NDCG@5": 0.05991494930083291,
+            "HR@10": 0.08780057357158615,
+            "NDCG@10": 0.06515364912249856
+          },
+          "popularity_on_same_samples": {
+            "HR@1": 0.04412089124200309,
+            "NDCG@1": 0.04412089124200309,
+            "HR@3": 0.045885726891683215,
+            "NDCG@3": 0.04520549487646155,
+            "HR@5": 0.0472093536289433,
+            "NDCG@5": 0.045717543595501314,
+            "HR@10": 0.06088682991396426,
+            "NDCG@10": 0.05005553226370286
+          },
+          "first128_model": {
+            "HR@1": 0.125,
+            "NDCG@1": 0.125,
+            "HR@3": 0.1484375,
+            "NDCG@3": 0.13876452739955403,
+            "HR@5": 0.1484375,
+            "NDCG@5": 0.13876452739955403,
+            "HR@10": 0.1484375,
+            "NDCG@10": 0.13876452739955403
+          },
+          "invalid_predictions": 0,
+          "duplicate_predictions": 0,
+          "elapsed_seconds": 1644.2836966244504
+        },
+        "prediction_sha256": "1c93bb8b72dbecfd2e558c6b0adb84ad25f9404ddec62738c2829807e042bd52"
+      }
+    }
+  ],
+  "popularity": {
+    "samples": 4533,
+    "metric_unit": "complete SID",
+    "HR@1": 0.04412089124200309,
+    "NDCG@1": 0.04412089124200309,
+    "HR@3": 0.045885726891683215,
+    "NDCG@3": 0.04520549487646155,
+    "HR@5": 0.0472093536289433,
+    "NDCG@5": 0.045717543595501314,
+    "HR@10": 0.06088682991396426,
+    "NDCG@10": 0.05005553226370286,
+    "diagnostics": {
+      "distinct_candidate_sids": 10,
+      "catalog_candidate_coverage": 0.0027247956403269754,
+      "distinct_top10_sets": 1,
+      "distinct_top1_sids": 1,
+      "hits": 276,
+      "distinct_hit_sids": 9,
+      "top1_max_share": 1.0,
+      "hit_max_item_share": 0.7246376811594203,
+      "hit_rank_counts": {
+        "1": 200,
+        "2": 7,
+        "3": 1,
+        "5": 6,
+        "6": 18,
+        "7": 1,
+        "8": 14,
+        "9": 10,
+        "10": 19
+      }
+    }
+  },
+  "aggregate": {
+    "HR@1": {
+      "mean": 0.042429590411059634,
+      "sample_standard_deviation": 0.003758916955403209
+    },
+    "HR@10": {
+      "mean": 0.09177145378336643,
+      "sample_standard_deviation": 0.00967646688703345
+    },
+    "NDCG@10": {
+      "mean": 0.06439086851891972,
+      "sample_standard_deviation": 0.0050556956293916645
+    }
+  },
+  "aggregation": "unweighted across supplied runs; not a confidence interval",
+  "source_train_sha256": "da5f2af4f5047e18023dd4792f65a48bd7c8eab90447dd682fb48ca255d25f8c"
+}

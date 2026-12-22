@@ -1,0 +1,32 @@
+{
+  "status": "complete",
+  "training_records_with_identical_encoding": 3000,
+  "validation_records_with_identical_encoding": 128,
+  "compared_fields": [
+    "input_ids",
+    "attention_mask",
+    "labels"
+  ],
+  "tasks": {
+    "history_to_sid": 1000,
+    "sid_to_title": 500,
+    "title_to_sid": 500,
+    "history_to_title": 1000
+  },
+  "positive_sid_tokens": 560,
+  "catalog_sid_tokens": 560,
+  "positive_sid_positions": 4500,
+  "encoding_sha256": "99f871dfec12c8d2996935421ca00811074fc6ef625f18a45b7e09ed069a8c52",
+  "catalog": {
+    "items": 3686,
+    "unique_sids": 3670,
+    "sid_tokens": 560,
+    "semantic_lengths": [
+      3
+    ],
+    "collision_groups": 15,
+    "items_in_collision_groups": 31,
+    "metric_unit": "complete SID; colliding items cannot be distinguished",
+    "catalog_sha256": "4f4af29e079aba046fd142a4048c5928824b037f23bd14a558f9d271372729d4"
+  }
+}

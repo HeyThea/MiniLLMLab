@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-22",
+  "experiment_values_changed": false,
+  "path_normalization": {
+    "workspace": "paths are relative to the workspace root",
+    "local-cache": "local-cache denotes the user cache, which is not published"
+  },
+  "scope": "small reports and aggregate evidence; no weights, full predictions or logs",
+  "frozen_bundle": [
+    {
+      "file": "data/baselines/Industrial_and_Scientific_1000_seed42/manifest.json",
+      "sha256": "cc3565d43dc8e6abaa2b838afd04853cb65765f06853395bd6152fc1f4d1c9a6"
+    },
+    {
+      "file": "data/baselines/Industrial_and_Scientific_1000_seed42/train.csv",
+      "sha256": "c75b807b2ae8f4c193554626cb5047a513fb9febf00d75c0a2e4a594b517b38b"
+    },
+    {
+      "file": "data/baselines/Industrial_and_Scientific_1000_seed42/item_alignment.jsonl",
+      "sha256": "5fbc3e07656a67408ad44a9e4ad47d86a74b09cd15b8cd535f88c790e1a6c23d"
+    },
+    {
+      "file": "data/baselines/Industrial_and_Scientific_1000_seed42/Industrial_and_Scientific.index.json",
+      "sha256": "53f1aefbe8b8aa774326c122606c6525300c5a325e7b78817739d465aeb335f8"
+    },
+    {
+      "file": "data/baselines/Industrial_and_Scientific_1000_seed42/Industrial_and_Scientific.item.json",
+      "sha256": "937600c7a03652f55864a1d12d6e9fe8ca3e24ecc4e255a88216b25c5f949496"
+    },
+    {
+      "file": "data/baselines/Industrial_and_Scientific_1000_seed42/token_coverage.csv",
+      "sha256": "c8e65d045f1e256be76ac8beb1f1c08d54fe6d26c438a67ea9f75627a1f4551b"
+    }
+  ],
+  "reports": [
+    {
+      "source": "outputs/mac/qwen05b-unified-experiment-comparison-20261222/comparison_report.md",
+      "source_sha256": "f95aa5e29fdd8582f6ce53800848056116d7424da791befe71dcb1e19ca8fe12",
+      "published": "docs/experiments/unified-20261222/report.md",
+      "published_sha256": "cd6ad413b62db428cb8c60d0ae7509cd0f80fd93638476cfe1f6bc3c976c083f"
+    },
+    {
+      "source": "outputs/mac/qwen05b-unified-experiment-comparison-20261222/comparison.csv",
+      "source_sha256": "d0b6afed99ec0871cb81ea57b537551221697c5b7ad906f86040446c6236896f",
+      "published": "docs/experiments/unified-20261222/comparison.csv",
+      "published_sha256": "1a8b72057b00a0346847ea8b743ef43654256d0e94690aec0fe9b0fe4434af7f"
+    },
+    {
+      "source": "outputs/mac/qwen05b-unified-experiment-comparison-20261222/comparison.json",
+      "source_sha256": "3430d75e831daa323d8d86be07425a30525bd52c9e6ffa3b8f2ffacd9358d536",
+      "published": "docs/experiments/unified-20261222/comparison.json",
+      "published_sha256": "8e9f585cdf3c04d96e807df1bb7a7efa5b219849b8f2b7e39e5a2dd9e7d73a08"
+    },
+    {
+      "source": "outputs/mac/qwen05b-new289-normal-retrain-20261222/experiment_report.md",
+      "source_sha256": "e4018fa7fc5a72b19e30996075c4eb0328890031dfd548ec70b4698b180f61ed",
+      "published": "docs/experiments/new289-20261222/report.md",
+      "published_sha256": "63f74350ce2eb197ba2e77e98cd909a36fd756810162cbaeb8aba617c6c65e76"
+    },
+    {
+      "source": "outputs/mac/qwen05b-new289-normal-retrain-20261222/comparison.csv",
+      "source_sha256": "a932d599bc3f9a67676f6f445eb878c17809308b06387fcdc5382968f9ecbef2",
+      "published": "docs/experiments/new289-20261222/comparison.csv",
+      "published_sha256": "2380d6835a58c69d9dfaad862c3d794f0757af272ff3ccab4276847526f4a8e7"
+    },
+    {
+      "source": "outputs/mac/qwen05b-new289-normal-retrain-20261222/comparison.json",
+      "source_sha256": "5ab5272f0c531cef59e83c3cbeb54ad281a98005765e9a3a50f0369b9886bcb5",
+      "published": "docs/experiments/new289-20261222/comparison.json",
+      "published_sha256": "cf83476d1fc11f7da168b63bd902e3951788ed9886d9bb8aa74be11fff7c3e95"
+    },
+    {
+      "source": "outputs/mac/qwen05b-fulltest-multiseed-20261221/experiment_report.md",
+      "source_sha256": "195ff6cae7040d800c1b24f3c9a5b0f655699a331930616ef960e2a9dc0c0377",
+      "published": "docs/experiments/multiseed-20261221/report.md",
+      "published_sha256": "c87882236df5c777f6dd8c90aa99134e4b75fd3f0af36561e5e1ed55c3e4f32b"
+    },
+    {
+      "source": "outputs/mac/qwen05b-fulltest-multiseed-20261221/comparison.csv",
+      "source_sha256": "13480abce0ad7c7801a49d88ede4dde3007a286c63ffd5504f5360749218287d",
+      "published": "docs/experiments/multiseed-20261221/comparison.csv",
+      "published_sha256": "c328bd62c0ef8b5878bfb0ae954fdd9b135608391edcdecccdb7b103eb6987f3"
+    },
+    {
+      "source": "outputs/mac/qwen05b-fulltest-multiseed-20261221/comparison.json",
+      "source_sha256": "8fe40abb48103532e50581c83cb9143c9c0e38e3c92f2dc18afbae1ff3009800",
+      "published": "docs/experiments/multiseed-20261221/comparison.json",
+      "published_sha256": "be874f8027b59f62871b6aba93927599482a8152c370406b7ec3f12d9bb3f7f2"
+    },
+    {
+      "source": "outputs/mac/acceptance-20261222/acceptance_report.md",
+      "source_sha256": "39e6417e2ebf3352c9d7208f6db86ed07bc6ec42bfe41c1e439b5fcbf2f723c6",
+      "published": "docs/experiments/acceptance-20261222/report.md",
+      "published_sha256": "54fdf2f9e5eeb82d2bd5111adf5d06ba515077fea5831794adc2853e03b1eaa3"
+    },
+    {
+      "source": "outputs/mac/acceptance-20261222/acceptance.json",
+      "source_sha256": "c7fef4b0fd7fba679356eb29610e10b4b84232cae3ac56f3d493678ddee858d7",
+      "published": "docs/experiments/acceptance-20261222/acceptance.json",
+      "published_sha256": "5dd79adf8fd8cb2e86e553bad3126dedfc313ecb0a5c786bfc2befbdeadf6445"
+    },
+    {
+      "source": "outputs/mac/acceptance-20261222/data_protocol.json",
+      "source_sha256": "77a5b6f5e8f1794c7bb85ed7fb318ed56a95b6ada07b9ba7ae11d81b7c8807b9",
+      "published": "docs/experiments/acceptance-20261222/data_protocol.json",
+      "published_sha256": "77a5b6f5e8f1794c7bb85ed7fb318ed56a95b6ada07b9ba7ae11d81b7c8807b9"
+    },
+    {
+      "source": "outputs/mac/acceptance-20261222/decode_lengths.json",
+      "source_sha256": "e1ac0265e74fc704629d8f69823c5759cb61ed41302f8173d984f377e787875a",
+      "published": "docs/experiments/acceptance-20261222/decode_lengths.json",
+      "published_sha256": "e1ac0265e74fc704629d8f69823c5759cb61ed41302f8173d984f377e787875a"
+    },
+    {
+      "source": "outputs/mac/acceptance-20261222/package/installation_acceptance.json",
+      "source_sha256": "0544f57358144718a2ec9c2ccfb067de9cbf4399384466a1ef2212101ae784ce",
+      "published": "docs/experiments/acceptance-20261222/installation_acceptance.json",
+      "published_sha256": "67f12109092cbda11fee0a44877937bef22e7570875c6264284435111f20f57e"
+    },
+    {
+      "source": "outputs/mac/acceptance-20261222/simhash/Industrial_and_Scientific.metrics.json",
+      "source_sha256": "2aff37c7be63d8f2b7bbc19862a33d87233d004a2a4d92a1e060ecc910b59119",
+      "published": "docs/experiments/acceptance-20261222/simhash_metrics.json",
+      "published_sha256": "2aff37c7be63d8f2b7bbc19862a33d87233d004a2a4d92a1e060ecc910b59119"
+    },
+    {
+      "source": "outputs/mac/acceptance-20261222/weighted-smoke/training_manifest.json",
+      "source_sha256": "1819b810e141a332af3042328e746598cec357a1a6b6792e3d05d230e2981242",
+      "published": "docs/experiments/acceptance-20261222/weighted_training_manifest.json",
+      "published_sha256": "f2569e72936bf1bd288a07012ca5ff3560daf8cdd7662c434d4d700e0c3ea2d2"
+    },
+    {
+      "source": "outputs/mac/acceptance-20261222/fulltest-final/report.md",
+      "source_sha256": "7dcd4c5289290f00b7702f5243b4fb491a769cfccbe7417ee450e10cea3bbd5b",
+      "published": "docs/experiments/acceptance-20261222/fulltest-final/report.md",
+      "published_sha256": "7dcd4c5289290f00b7702f5243b4fb491a769cfccbe7417ee450e10cea3bbd5b"
+    },
+    {
+      "source": "outputs/mac/acceptance-20261222/fulltest-final/comparison.csv",
+      "source_sha256": "00e4d4e0ebbe0e487e3f77ad020a0fd3287906fe8619bbd12efbeda7430d1f02",
+      "published": "docs/experiments/acceptance-20261222/fulltest-final/comparison.csv",
+      "published_sha256": "0b49d520d7fe5b7edeeed7686dfac9b9ac43a0079c89f9b03b66cd89f21d0d9d"
+    },
+    {
+      "source": "outputs/mac/acceptance-20261222/fulltest-final/comparison.json",
+      "source_sha256": "3911350b146e9fea3e9f8b8651b7fd8df9f18a299afbf4f0f2b91594c1d6c1a4",
+      "published": "docs/experiments/acceptance-20261222/fulltest-final/comparison.json",
+      "published_sha256": "fdd9306c1b78d5c7d4f3a3ced0ee795d5a64d1f4f4f9d29be6a886eb2619b2f2"
+    },
+    {
+      "source": "outputs/mac/acceptance-20261222/history-ablation/comparison/report.md",
+      "source_sha256": "fc98fcaeafd4ed627d0bdca4959c5276091f2effbd1430a16baebfda6e3a802e",
+      "published": "docs/experiments/acceptance-20261222/history-ablation/report.md",
+      "published_sha256": "fc98fcaeafd4ed627d0bdca4959c5276091f2effbd1430a16baebfda6e3a802e"
+    },
+    {
+      "source": "outputs/mac/acceptance-20261222/history-ablation/comparison/comparison.csv",
+      "source_sha256": "b92e84c23ab94e0fc46f8cc227362098963a6a5e9a0a546fd31382e082bdf37b",
+      "published": "docs/experiments/acceptance-20261222/history-ablation/comparison.csv",
+      "published_sha256": "d127c80ad96f5f2f7444be6a35cbbcbcfd1c34f164c4c7b3dd8f473f398f3b5c"
+    },
+    {
+      "source": "outputs/mac/acceptance-20261222/history-ablation/comparison/comparison.json",
+      "source_sha256": "de9ff3b29cb97a41848080ffc7854c5ab2e366cfbda30771567dd7bcb0c051cd",
+      "published": "docs/experiments/acceptance-20261222/history-ablation/comparison.json",
+      "published_sha256": "79453c47e9075ee46d6b1399eb07222a1effeae4eac88437822a3dbb9386af8c"
+    }
+  ]
+}
