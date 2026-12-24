@@ -1,0 +1,1525 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-24",
+  "model": "Qwen/Qwen2.5-0.5B",
+  "model_seeds": [
+    42,
+    43,
+    44
+  ],
+  "data_seed": 42,
+  "test_samples": 4533,
+  "test_identity_sha256": "f6470713cfc4046886e032314cbca9648c8c903840a6c624c585ce2bb3bb5270",
+  "evaluation_protocol": {
+    "metric_unit": "complete SID",
+    "candidate_filter": "none",
+    "prompt_style": "shared",
+    "history_mode": "original",
+    "top_k": 10,
+    "num_beams": 10,
+    "cutoff_len": 256
+  },
+  "budgets": {
+    "matched_steps": {
+      "groups": {
+        "a_main": {
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "metrics": {
+            "HR@1": {
+              "mean": 0.04338554305463637,
+              "sample_standard_deviation": 0.001595891934275368
+            },
+            "HR@10": {
+              "mean": 0.07647621148613869,
+              "sample_standard_deviation": 0.0031302002579296664
+            },
+            "NDCG@10": {
+              "mean": 0.05809141719229393,
+              "sample_standard_deviation": 0.0019017430486917763
+            }
+          },
+          "budget": {
+            "optimizer_updates": {
+              "mean": 375,
+              "sample_standard_deviation": 0.0
+            },
+            "sample_exposures": {
+              "mean": 3000,
+              "sample_standard_deviation": 0.0
+            },
+            "input_token_positions": {
+              "mean": 296280,
+              "sample_standard_deviation": 0.0
+            },
+            "supervised_token_positions": {
+              "mean": 15000,
+              "sample_standard_deviation": 0.0
+            },
+            "actual_sid_positive_positions": {
+              "mean": 9000,
+              "sample_standard_deviation": 0.0
+            }
+          },
+          "task_exposures": {
+            "history_to_sid": {
+              "mean": 3000,
+              "sample_standard_deviation": 0.0
+            },
+            "sid_to_title": {
+              "mean": 0,
+              "sample_standard_deviation": 0.0
+            },
+            "title_to_sid": {
+              "mean": 0,
+              "sample_standard_deviation": 0.0
+            },
+            "history_to_title": {
+              "mean": 0,
+              "sample_standard_deviation": 0.0
+            }
+          },
+          "training_seconds": {
+            "mean": 871.6308662770316,
+            "sample_standard_deviation": 6.39647573601147
+          }
+        },
+        "b_bidirectional": {
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "metrics": {
+            "HR@1": {
+              "mean": 0.04500330906684315,
+              "sample_standard_deviation": 0.001750993587733017
+            },
+            "HR@10": {
+              "mean": 0.09140377968968307,
+              "sample_standard_deviation": 0.0046396916109559105
+            },
+            "NDCG@10": {
+              "mean": 0.06570359020869135,
+              "sample_standard_deviation": 0.0026760326789456294
+            }
+          },
+          "budget": {
+            "optimizer_updates": {
+              "mean": 375,
+              "sample_standard_deviation": 0.0
+            },
+            "sample_exposures": {
+              "mean": 3000,
+              "sample_standard_deviation": 0.0
+            },
+            "input_token_positions": {
+              "mean": 275742,
+              "sample_standard_deviation": 0.0
+            },
+            "supervised_token_positions": {
+              "mean": 32920,
+              "sample_standard_deviation": 0.0
+            },
+            "actual_sid_positive_positions": {
+              "mean": 6711,
+              "sample_standard_deviation": 0.0
+            }
+          },
+          "task_exposures": {
+            "history_to_sid": {
+              "mean": 1494,
+              "sample_standard_deviation": 0.0
+            },
+            "sid_to_title": {
+              "mean": 763,
+              "sample_standard_deviation": 0.0
+            },
+            "title_to_sid": {
+              "mean": 743,
+              "sample_standard_deviation": 0.0
+            },
+            "history_to_title": {
+              "mean": 0,
+              "sample_standard_deviation": 0.0
+            }
+          },
+          "training_seconds": {
+            "mean": 861.1088225975012,
+            "sample_standard_deviation": 17.678080542443933
+          }
+        },
+        "c_history_title": {
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "metrics": {
+            "HR@1": {
+              "mean": 0.04419442606073976,
+              "sample_standard_deviation": 0.002049762462646715
+            },
+            "HR@10": {
+              "mean": 0.1004485623942937,
+              "sample_standard_deviation": 0.009727464214611584
+            },
+            "NDCG@10": {
+              "mean": 0.06872458772185124,
+              "sample_standard_deviation": 0.004328957974172731
+            }
+          },
+          "budget": {
+            "optimizer_updates": {
+              "mean": 375,
+              "sample_standard_deviation": 0.0
+            },
+            "sample_exposures": {
+              "mean": 3000,
+              "sample_standard_deviation": 0.0
+            },
+            "input_token_positions": {
+              "mean": 311515,
+              "sample_standard_deviation": 0.0
+            },
+            "supervised_token_positions": {
+              "mean": 51661,
+              "sample_standard_deviation": 0.0
+            },
+            "actual_sid_positive_positions": {
+              "mean": 4500,
+              "sample_standard_deviation": 0.0
+            }
+          },
+          "task_exposures": {
+            "history_to_sid": {
+              "mean": 1000,
+              "sample_standard_deviation": 0.0
+            },
+            "sid_to_title": {
+              "mean": 500,
+              "sample_standard_deviation": 0.0
+            },
+            "title_to_sid": {
+              "mean": 500,
+              "sample_standard_deviation": 0.0
+            },
+            "history_to_title": {
+              "mean": 1000,
+              "sample_standard_deviation": 0.0
+            }
+          },
+          "training_seconds": {
+            "mean": 1006.0793208191171,
+            "sample_standard_deviation": 16.2047975646067
+          }
+        }
+      },
+      "runs": [
+        {
+          "arm": "a_main",
+          "seed": 42,
+          "directory": "outputs/mac/alignment-ablation/matched_steps/a_main/seed42",
+          "metrics": {
+            "HR@1": 0.042356055592322965,
+            "HR@10": 0.07368188837414516,
+            "NDCG@10": 0.056350018834262015
+          },
+          "actual": {
+            "optimizer_updates": 375,
+            "sample_exposures": 3000,
+            "sample_exposures_by_task": {
+              "history_to_sid": 3000
+            },
+            "input_token_positions": 296280,
+            "supervised_token_positions": 15000,
+            "supervised_token_positions_by_task": {
+              "history_to_sid": 15000
+            },
+            "actual_epochs": 3.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 9000,
+            "actual_sid_positive_positions_by_task": {
+              "history_to_sid": 9000
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 878.9392933323979,
+          "provenance": {
+            "training_manifest_sha256": "6e7a693b2ea496d4d1a134f300b7c6875948a6b2c8af5e0e3154d4a2a59d85f6",
+            "evaluation_manifest_sha256": "8cff35405de63efcd58727e1ff5909905522113a76d19ca6099149eef5851df6",
+            "prediction_sha256": "1d0f8c2b7df34a6e702aab4d1d6a79d167fffb7dd2bf4598c273ceb836f88898",
+            "checkpoint_model_sha256": "03ff44d9a1e3d4a7c6fd04c4f1e3948ec7b12652553538e65f689e121a647cb9",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "a_main",
+          "seed": 43,
+          "directory": "outputs/mac/alignment-ablation/matched_steps/a_main/seed43",
+          "metrics": {
+            "HR@1": 0.04522391352305317,
+            "HR@10": 0.07985881314802559,
+            "NDCG@10": 0.06012068248605272
+          },
+          "actual": {
+            "optimizer_updates": 375,
+            "sample_exposures": 3000,
+            "sample_exposures_by_task": {
+              "history_to_sid": 3000
+            },
+            "input_token_positions": 296280,
+            "supervised_token_positions": 15000,
+            "supervised_token_positions_by_task": {
+              "history_to_sid": 15000
+            },
+            "actual_epochs": 3.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 9000,
+            "actual_sid_positive_positions_by_task": {
+              "history_to_sid": 9000
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 867.0519515415654,
+          "provenance": {
+            "training_manifest_sha256": "ea6456e22ba9153ba192537ac8ff20990431bed98d19bce3129b1d0d2fd68fb6",
+            "evaluation_manifest_sha256": "75a4a712e3f129a17a6266449fcb7e58227eb07b3847b073ecb6de96d95d2af5",
+            "prediction_sha256": "a71d1659761dc07a01e4ffd7ccaffe0e35646fb9de1b67240c70cdb8196a8f80",
+            "checkpoint_model_sha256": "7ce3432013f49d6f22938c80a1fdfbb82192878e132f612548a2b80051ab30c2",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "a_main",
+          "seed": 44,
+          "directory": "outputs/mac/alignment-ablation/matched_steps/a_main/seed44",
+          "metrics": {
+            "HR@1": 0.04257666004853298,
+            "HR@10": 0.07588793293624531,
+            "NDCG@10": 0.05780355025656705
+          },
+          "actual": {
+            "optimizer_updates": 375,
+            "sample_exposures": 3000,
+            "sample_exposures_by_task": {
+              "history_to_sid": 3000
+            },
+            "input_token_positions": 296280,
+            "supervised_token_positions": 15000,
+            "supervised_token_positions_by_task": {
+              "history_to_sid": 15000
+            },
+            "actual_epochs": 3.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 9000,
+            "actual_sid_positive_positions_by_task": {
+              "history_to_sid": 9000
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 868.9013539571315,
+          "provenance": {
+            "training_manifest_sha256": "599b524320ea5cedba5f50841b9b6f9755e4448293d05cca4600755e2dc2c32a",
+            "evaluation_manifest_sha256": "6574bb5ab8117dca727bfd0c8ae2b3dd3ccdf8b8aa8d2d5e5254ae0bd45bd00a",
+            "prediction_sha256": "dd9670c3d26279fd780c72a417592670358d58cfbe6fa59bb3e09630f73db1c3",
+            "checkpoint_model_sha256": "9a27c61a262a50c19c2c6383a2ff7e38fdd1562add6d8b2e9cabaaed5bfaa535",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "b_bidirectional",
+          "seed": 42,
+          "directory": "outputs/mac/alignment-ablation/matched_steps/b_bidirectional/seed42",
+          "metrics": {
+            "HR@1": 0.045665122435473195,
+            "HR@10": 0.09618354290756673,
+            "NDCG@10": 0.06807574830006671
+          },
+          "actual": {
+            "optimizer_updates": 375,
+            "sample_exposures": 3000,
+            "sample_exposures_by_task": {
+              "title_to_sid": 743,
+              "sid_to_title": 763,
+              "history_to_sid": 1494
+            },
+            "input_token_positions": 275742,
+            "supervised_token_positions": 32920,
+            "supervised_token_positions_by_task": {
+              "title_to_sid": 3715,
+              "sid_to_title": 21735,
+              "history_to_sid": 7470
+            },
+            "actual_epochs": 1.5,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 6711,
+            "actual_sid_positive_positions_by_task": {
+              "title_to_sid": 2229,
+              "sid_to_title": 0,
+              "history_to_sid": 4482
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 860.2640026668087,
+          "provenance": {
+            "training_manifest_sha256": "a539e3797ad9499ad7a4d65119abc24b8f235e303b7798d38983f511350093c7",
+            "evaluation_manifest_sha256": "61c0d4bf7bb00d7eff4cc74b8314cdf543785ed4bdf3b9ba6530eb32b5e21eb6",
+            "prediction_sha256": "4d3d12f05c7a1e71d13bcba0562d25dd905cdae749be36074108021413b29510",
+            "checkpoint_model_sha256": "d136e85b18083ff905c0836014bb8de4c94f9642cd46cf45cf8f766e2f7a057f",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "b_bidirectional",
+          "seed": 43,
+          "directory": "outputs/mac/alignment-ablation/matched_steps/b_bidirectional/seed43",
+          "metrics": {
+            "HR@1": 0.04301786896095301,
+            "HR@10": 0.08691815574674608,
+            "NDCG@10": 0.06280263496020455
+          },
+          "actual": {
+            "optimizer_updates": 375,
+            "sample_exposures": 3000,
+            "sample_exposures_by_task": {
+              "title_to_sid": 743,
+              "sid_to_title": 763,
+              "history_to_sid": 1494
+            },
+            "input_token_positions": 275742,
+            "supervised_token_positions": 32920,
+            "supervised_token_positions_by_task": {
+              "title_to_sid": 3715,
+              "sid_to_title": 21735,
+              "history_to_sid": 7470
+            },
+            "actual_epochs": 1.5,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 6711,
+            "actual_sid_positive_positions_by_task": {
+              "title_to_sid": 2229,
+              "sid_to_title": 0,
+              "history_to_sid": 4482
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 879.1941666658968,
+          "provenance": {
+            "training_manifest_sha256": "e98be1c4c91050f9f31bd964867e4e04a2fde553bcd7c5419209071ceff87fcc",
+            "evaluation_manifest_sha256": "b38848220cddc955a3453c286db5c3f47283040fd8855ad5758e612dd73a5b21",
+            "prediction_sha256": "affebfe048bbbb3d4b5960a4ad2388de257da82a3b386caf39195b6b7a970aa0",
+            "checkpoint_model_sha256": "c295eddfd091b2176e5270ccf2837031ae2c6ab5037d1162b068f87b7c3ef197",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "b_bidirectional",
+          "seed": 44,
+          "directory": "outputs/mac/alignment-ablation/matched_steps/b_bidirectional/seed44",
+          "metrics": {
+            "HR@1": 0.04632693580410324,
+            "HR@10": 0.09110964041473638,
+            "NDCG@10": 0.06623238736580278
+          },
+          "actual": {
+            "optimizer_updates": 375,
+            "sample_exposures": 3000,
+            "sample_exposures_by_task": {
+              "title_to_sid": 743,
+              "sid_to_title": 763,
+              "history_to_sid": 1494
+            },
+            "input_token_positions": 275742,
+            "supervised_token_positions": 32920,
+            "supervised_token_positions_by_task": {
+              "title_to_sid": 3715,
+              "sid_to_title": 21735,
+              "history_to_sid": 7470
+            },
+            "actual_epochs": 1.5,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 6711,
+            "actual_sid_positive_positions_by_task": {
+              "title_to_sid": 2229,
+              "sid_to_title": 0,
+              "history_to_sid": 4482
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 843.8682984597981,
+          "provenance": {
+            "training_manifest_sha256": "8c86f4805a5760a9142f1825b3120e9309201d261e5545b5ffb35765955f1eb1",
+            "evaluation_manifest_sha256": "54fc67f6e080c24f637e1c283b1c56b080cd9a29a3316f1679233cb217908bf5",
+            "prediction_sha256": "18ca05c05dcc2dfd82e42d131462e3f2371c240e718d087d85f3cf48549f1c1a",
+            "checkpoint_model_sha256": "805a50918ece9a19183687c856364725a7d977cc7febf1499aa215809641e558",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "c_history_title",
+          "seed": 42,
+          "directory": "outputs/mac/alignment-ablation/matched_steps/c_history_title/seed42",
+          "metrics": {
+            "HR@1": 0.042797264504743,
+            "HR@10": 0.11096404147363777,
+            "NDCG@10": 0.07259213257522251
+          },
+          "actual": {
+            "optimizer_updates": 375,
+            "sample_exposures": 3000,
+            "sample_exposures_by_task": {
+              "history_to_title": 1000,
+              "history_to_sid": 1000,
+              "sid_to_title": 500,
+              "title_to_sid": 500
+            },
+            "input_token_positions": 311515,
+            "supervised_token_positions": 51661,
+            "supervised_token_positions_by_task": {
+              "history_to_title": 29825,
+              "history_to_sid": 5000,
+              "sid_to_title": 14336,
+              "title_to_sid": 2500
+            },
+            "actual_epochs": 1.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 4500,
+            "actual_sid_positive_positions_by_task": {
+              "history_to_title": 0,
+              "history_to_sid": 3000,
+              "sid_to_title": 0,
+              "title_to_sid": 1500
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 1015.6501034582034,
+          "provenance": {
+            "training_manifest_sha256": "2f5dce7e3f6ef610021a3c3c5400067cd010636a40fb37f1f586b8aca42e7f5e",
+            "evaluation_manifest_sha256": "9f62358c4e4838920b0b140512f19a98e1d80bb5771d0c4bdd5afb94dd20ef8d",
+            "prediction_sha256": "d2d2609ffd58320f41b1319be23e71603a715c4077205b6b612a135e225ba7b7",
+            "checkpoint_model_sha256": "21319afa0e16b668262d15b284dbfa70b20cae76947bafa74c71fedd04f82766",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "c_history_title",
+          "seed": 43,
+          "directory": "outputs/mac/alignment-ablation/matched_steps/c_history_title/seed43",
+          "metrics": {
+            "HR@1": 0.043238473417163026,
+            "HR@10": 0.09177145378336643,
+            "NDCG@10": 0.06404828913348096
+          },
+          "actual": {
+            "optimizer_updates": 375,
+            "sample_exposures": 3000,
+            "sample_exposures_by_task": {
+              "history_to_title": 1000,
+              "history_to_sid": 1000,
+              "sid_to_title": 500,
+              "title_to_sid": 500
+            },
+            "input_token_positions": 311515,
+            "supervised_token_positions": 51661,
+            "supervised_token_positions_by_task": {
+              "history_to_title": 29825,
+              "history_to_sid": 5000,
+              "sid_to_title": 14336,
+              "title_to_sid": 2500
+            },
+            "actual_epochs": 1.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 4500,
+            "actual_sid_positive_positions_by_task": {
+              "history_to_title": 0,
+              "history_to_sid": 3000,
+              "sid_to_title": 0,
+              "title_to_sid": 1500
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 1015.2185678742826,
+          "provenance": {
+            "training_manifest_sha256": "cb7150900f703bf926189c11f9dcf186fa52fd139465016e2724a498e0c2e0a2",
+            "evaluation_manifest_sha256": "0aa035c407480a9c11cb57a8c64d1eba73266432971e31b2cecc2451f3bd9aca",
+            "prediction_sha256": "062475b99027b7af5b15cc5ae093deca01e2e846f0b5afda94cb68a9a99cede4",
+            "checkpoint_model_sha256": "e805957fda7f5991eb2589e71c8165f19b7c5bc31efa37dba945ba84715ab7fa",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "c_history_title",
+          "seed": 44,
+          "directory": "outputs/mac/alignment-ablation/matched_steps/c_history_title/seed44",
+          "metrics": {
+            "HR@1": 0.046547540260313255,
+            "HR@10": 0.0986101919258769,
+            "NDCG@10": 0.06953334145685024
+          },
+          "actual": {
+            "optimizer_updates": 375,
+            "sample_exposures": 3000,
+            "sample_exposures_by_task": {
+              "history_to_title": 1000,
+              "history_to_sid": 1000,
+              "sid_to_title": 500,
+              "title_to_sid": 500
+            },
+            "input_token_positions": 311515,
+            "supervised_token_positions": 51661,
+            "supervised_token_positions_by_task": {
+              "history_to_title": 29825,
+              "history_to_sid": 5000,
+              "sid_to_title": 14336,
+              "title_to_sid": 2500
+            },
+            "actual_epochs": 1.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 4500,
+            "actual_sid_positive_positions_by_task": {
+              "history_to_title": 0,
+              "history_to_sid": 3000,
+              "sid_to_title": 0,
+              "title_to_sid": 1500
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 987.3692911248654,
+          "provenance": {
+            "training_manifest_sha256": "34999ecd889629dda7eab4a5c30ce22292eba3cfccb852adf7239e2982dee08c",
+            "evaluation_manifest_sha256": "5343f986780aed0d5c3310e7735e751b32c8e909695f6f5d3d44ac469e1aa5d2",
+            "prediction_sha256": "8b80969da44fa1770f386cee5a87b5f3484e4210dfba06879cadd06cb0e78908",
+            "checkpoint_model_sha256": "f34c5023095a3bb2f428fdc636c59f1cc00db26de3e0c8b87cdd815e547c47de",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        }
+      ],
+      "paired_differences": {
+        "b_bidirectional_minus_a_main": {
+          "metrics": {
+            "HR@1": {
+              "mean": 0.0016177660122067793,
+              "sample_standard_deviation": 0.00331885700313163
+            },
+            "HR@10": {
+              "mean": 0.014927568203544373,
+              "sample_standard_deviation": 0.007725356814215929
+            },
+            "NDCG@10": {
+              "mean": 0.007612173016397421,
+              "sample_standard_deviation": 0.004576863636715214
+            }
+          },
+          "by_seed": [
+            {
+              "seed": 42,
+              "metric_differences": {
+                "HR@1": 0.0033090668431502296,
+                "HR@10": 0.022501654533421567,
+                "NDCG@10": 0.011725729465804698
+              }
+            },
+            {
+              "seed": 43,
+              "metric_differences": {
+                "HR@1": -0.0022060445621001554,
+                "HR@10": 0.007059342598720486,
+                "NDCG@10": 0.0026819524741518302
+              }
+            },
+            {
+              "seed": 44,
+              "metric_differences": {
+                "HR@1": 0.0037502757555702634,
+                "HR@10": 0.015221707478491067,
+                "NDCG@10": 0.008428837109235733
+              }
+            }
+          ]
+        },
+        "c_history_title_minus_b_bidirectional": {
+          "metrics": {
+            "HR@1": {
+              "mean": -0.0008088830061033896,
+              "sample_standard_deviation": 0.001783124590481964
+            },
+            "HR@10": {
+              "mean": 0.00904478270461064,
+              "sample_standard_deviation": 0.005140604543450712
+            },
+            "NDCG@10": {
+              "mean": 0.003020997513159887,
+              "sample_standard_deviation": 0.001653239430319119
+            }
+          },
+          "by_seed": [
+            {
+              "seed": 42,
+              "metric_differences": {
+                "HR@1": -0.0028678579307301957,
+                "HR@10": 0.01478049856607104,
+                "NDCG@10": 0.004516384275155799
+              }
+            },
+            {
+              "seed": 43,
+              "metric_differences": {
+                "HR@1": 0.00022060445621001346,
+                "HR@10": 0.0048532980366203515,
+                "NDCG@10": 0.001245654173276406
+              }
+            },
+            {
+              "seed": 44,
+              "metric_differences": {
+                "HR@1": 0.00022060445621001346,
+                "HR@10": 0.007500551511140527,
+                "NDCG@10": 0.003300954091047456
+              }
+            }
+          ]
+        },
+        "c_history_title_minus_a_main": {
+          "metrics": {
+            "HR@1": {
+              "mean": 0.0008088830061033896,
+              "sample_standard_deviation": 0.002995133738424341
+            },
+            "HR@10": {
+              "mean": 0.023972350908155013,
+              "sample_standard_deviation": 0.012730871455668546
+            },
+            "NDCG@10": {
+              "mean": 0.010633170529557307,
+              "sample_standard_deviation": 0.006230064518988672
+            }
+          },
+          "by_seed": [
+            {
+              "seed": 42,
+              "metric_differences": {
+                "HR@1": 0.00044120891242003385,
+                "HR@10": 0.03728215309949261,
+                "NDCG@10": 0.016242113740960497
+              }
+            },
+            {
+              "seed": 43,
+              "metric_differences": {
+                "HR@1": -0.001985440105890142,
+                "HR@10": 0.011912640635340838,
+                "NDCG@10": 0.003927606647428236
+              }
+            },
+            {
+              "seed": 44,
+              "metric_differences": {
+                "HR@1": 0.003970880211780277,
+                "HR@10": 0.022722258989631594,
+                "NDCG@10": 0.01172979120028319
+              }
+            }
+          ]
+        }
+      }
+    },
+    "matched_main": {
+      "groups": {
+        "a_main": {
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "metrics": {
+            "HR@1": {
+              "mean": 0.044194426060739755,
+              "sample_standard_deviation": 0.0012736604217728348
+            },
+            "HR@10": {
+              "mean": 0.09088903595852636,
+              "sample_standard_deviation": 0.004395512650600326
+            },
+            "NDCG@10": {
+              "mean": 0.06563503555672735,
+              "sample_standard_deviation": 0.000887182729805933
+            }
+          },
+          "budget": {
+            "optimizer_updates": {
+              "mean": 125,
+              "sample_standard_deviation": 0.0
+            },
+            "sample_exposures": {
+              "mean": 1000,
+              "sample_standard_deviation": 0.0
+            },
+            "input_token_positions": {
+              "mean": 98760,
+              "sample_standard_deviation": 0.0
+            },
+            "supervised_token_positions": {
+              "mean": 5000,
+              "sample_standard_deviation": 0.0
+            },
+            "actual_sid_positive_positions": {
+              "mean": 3000,
+              "sample_standard_deviation": 0.0
+            }
+          },
+          "task_exposures": {
+            "history_to_sid": {
+              "mean": 1000,
+              "sample_standard_deviation": 0.0
+            },
+            "sid_to_title": {
+              "mean": 0,
+              "sample_standard_deviation": 0.0
+            },
+            "title_to_sid": {
+              "mean": 0,
+              "sample_standard_deviation": 0.0
+            },
+            "history_to_title": {
+              "mean": 0,
+              "sample_standard_deviation": 0.0
+            }
+          },
+          "training_seconds": {
+            "mean": 290.63791726374376,
+            "sample_standard_deviation": 2.6766777062293365
+          }
+        },
+        "b_bidirectional": {
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "metrics": {
+            "HR@1": {
+              "mean": 0.044488565335686445,
+              "sample_standard_deviation": 0.0017967191297699248
+            },
+            "HR@10": {
+              "mean": 0.09353628943304655,
+              "sample_standard_deviation": 0.013762606627383387
+            },
+            "NDCG@10": {
+              "mean": 0.06612018832544776,
+              "sample_standard_deviation": 0.005774800645646248
+            }
+          },
+          "budget": {
+            "optimizer_updates": {
+              "mean": 250,
+              "sample_standard_deviation": 0.0
+            },
+            "sample_exposures": {
+              "mean": 2000,
+              "sample_standard_deviation": 0.0
+            },
+            "input_token_positions": {
+              "mean": 183930,
+              "sample_standard_deviation": 0.0
+            },
+            "supervised_token_positions": {
+              "mean": 21836,
+              "sample_standard_deviation": 0.0
+            },
+            "actual_sid_positive_positions": {
+              "mean": 4500,
+              "sample_standard_deviation": 0.0
+            }
+          },
+          "task_exposures": {
+            "history_to_sid": {
+              "mean": 1000,
+              "sample_standard_deviation": 0.0
+            },
+            "sid_to_title": {
+              "mean": 500,
+              "sample_standard_deviation": 0.0
+            },
+            "title_to_sid": {
+              "mean": 500,
+              "sample_standard_deviation": 0.0
+            },
+            "history_to_title": {
+              "mean": 0,
+              "sample_standard_deviation": 0.0
+            }
+          },
+          "training_seconds": {
+            "mean": 661.7294946939995,
+            "sample_standard_deviation": 84.66428385608019
+          }
+        },
+        "c_history_title": {
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "metrics": {
+            "HR@1": {
+              "mean": 0.04419442606073976,
+              "sample_standard_deviation": 0.002049762462646715
+            },
+            "HR@10": {
+              "mean": 0.1004485623942937,
+              "sample_standard_deviation": 0.009727464214611584
+            },
+            "NDCG@10": {
+              "mean": 0.06872458772185124,
+              "sample_standard_deviation": 0.004328957974172731
+            }
+          },
+          "budget": {
+            "optimizer_updates": {
+              "mean": 375,
+              "sample_standard_deviation": 0.0
+            },
+            "sample_exposures": {
+              "mean": 3000,
+              "sample_standard_deviation": 0.0
+            },
+            "input_token_positions": {
+              "mean": 311515,
+              "sample_standard_deviation": 0.0
+            },
+            "supervised_token_positions": {
+              "mean": 51661,
+              "sample_standard_deviation": 0.0
+            },
+            "actual_sid_positive_positions": {
+              "mean": 4500,
+              "sample_standard_deviation": 0.0
+            }
+          },
+          "task_exposures": {
+            "history_to_sid": {
+              "mean": 1000,
+              "sample_standard_deviation": 0.0
+            },
+            "sid_to_title": {
+              "mean": 500,
+              "sample_standard_deviation": 0.0
+            },
+            "title_to_sid": {
+              "mean": 500,
+              "sample_standard_deviation": 0.0
+            },
+            "history_to_title": {
+              "mean": 1000,
+              "sample_standard_deviation": 0.0
+            }
+          },
+          "training_seconds": {
+            "mean": 1006.0793208191171,
+            "sample_standard_deviation": 16.2047975646067
+          }
+        }
+      },
+      "runs": [
+        {
+          "arm": "a_main",
+          "seed": 42,
+          "directory": "outputs/mac/alignment-ablation/matched_main/a_main/seed42",
+          "metrics": {
+            "HR@1": 0.04345907787337304,
+            "HR@10": 0.09353628943304655,
+            "NDCG@10": 0.06613840959741592
+          },
+          "actual": {
+            "optimizer_updates": 125,
+            "sample_exposures": 1000,
+            "sample_exposures_by_task": {
+              "history_to_sid": 1000
+            },
+            "input_token_positions": 98760,
+            "supervised_token_positions": 5000,
+            "supervised_token_positions_by_task": {
+              "history_to_sid": 5000
+            },
+            "actual_epochs": 1.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 3000,
+            "actual_sid_positive_positions_by_task": {
+              "history_to_sid": 3000
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 293.6688095005229,
+          "provenance": {
+            "training_manifest_sha256": "d2771665b12a9d21038c387b606779bc5fef5a1d9f4120bdfe254e1d237a37f4",
+            "evaluation_manifest_sha256": "10c799f504f6e3577c245bcebd8f1c9ac4834fef599eeaff3bc4f39bfaa976e1",
+            "prediction_sha256": "a8737f056a5e539c118c5a741f3584910ed32257188b691008fcbc6a002bd5eb",
+            "checkpoint_model_sha256": "d41a1c795d105f6471f59204638ddbaf5666aeaf8c85738be8badc89e4248062",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "a_main",
+          "seed": 43,
+          "directory": "outputs/mac/alignment-ablation/matched_main/a_main/seed43",
+          "metrics": {
+            "HR@1": 0.04345907787337304,
+            "HR@10": 0.09331568497683654,
+            "NDCG@10": 0.06615604131325921
+          },
+          "actual": {
+            "optimizer_updates": 125,
+            "sample_exposures": 1000,
+            "sample_exposures_by_task": {
+              "history_to_sid": 1000
+            },
+            "input_token_positions": 98760,
+            "supervised_token_positions": 5000,
+            "supervised_token_positions_by_task": {
+              "history_to_sid": 5000
+            },
+            "actual_epochs": 1.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 3000,
+            "actual_sid_positive_positions_by_task": {
+              "history_to_sid": 3000
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 289.64675420802087,
+          "provenance": {
+            "training_manifest_sha256": "227b7fc2e682f91229ab7e8682c884c2cca040f3cf10f69c5dc392d6f298a99d",
+            "evaluation_manifest_sha256": "6c6051e1ffc63ed767fdca8ed97033df46cfb4bd0d05d7eefcf2fe0f0f1404b6",
+            "prediction_sha256": "dc59c840c2f8e2812b155c8f1ab76254712ffee9f102aefcc857d6bd75ec2285",
+            "checkpoint_model_sha256": "c6c2cc7d835517a7f3e43e68ada1da73e00445f1437025d902470eea71d5e289",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "a_main",
+          "seed": 44,
+          "directory": "outputs/mac/alignment-ablation/matched_main/a_main/seed44",
+          "metrics": {
+            "HR@1": 0.045665122435473195,
+            "HR@10": 0.08581513346569601,
+            "NDCG@10": 0.06461065575950693
+          },
+          "actual": {
+            "optimizer_updates": 125,
+            "sample_exposures": 1000,
+            "sample_exposures_by_task": {
+              "history_to_sid": 1000
+            },
+            "input_token_positions": 98760,
+            "supervised_token_positions": 5000,
+            "supervised_token_positions_by_task": {
+              "history_to_sid": 5000
+            },
+            "actual_epochs": 1.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 3000,
+            "actual_sid_positive_positions_by_task": {
+              "history_to_sid": 3000
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 288.59818808268756,
+          "provenance": {
+            "training_manifest_sha256": "a6601d98bd55248370a34a991c6b60645e43b9f3c38eab6b8d2d3546ae882fcf",
+            "evaluation_manifest_sha256": "242b4c8c0aaa025ef28918a8db7ca29ac1c261bf97bf9e8a0609ee418153db21",
+            "prediction_sha256": "c1446f6e44489c8bba7cfa70cb4f28330419fceb8a31e3a1b1cd54c572d89409",
+            "checkpoint_model_sha256": "051ecab881e9b6e63761626c7ce18841b2dac9125811fa508b9ae9316247f414",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "b_bidirectional",
+          "seed": 42,
+          "directory": "outputs/mac/alignment-ablation/matched_main/b_bidirectional/seed42",
+          "metrics": {
+            "HR@1": 0.043238473417163026,
+            "HR@10": 0.10941981028016766,
+            "NDCG@10": 0.07278596642622517
+          },
+          "actual": {
+            "optimizer_updates": 250,
+            "sample_exposures": 2000,
+            "sample_exposures_by_task": {
+              "title_to_sid": 500,
+              "sid_to_title": 500,
+              "history_to_sid": 1000
+            },
+            "input_token_positions": 183930,
+            "supervised_token_positions": 21836,
+            "supervised_token_positions_by_task": {
+              "title_to_sid": 2500,
+              "sid_to_title": 14336,
+              "history_to_sid": 5000
+            },
+            "actual_epochs": 1.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 4500,
+            "actual_sid_positive_positions_by_task": {
+              "title_to_sid": 1500,
+              "sid_to_title": 0,
+              "history_to_sid": 3000
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 757.1251781666651,
+          "provenance": {
+            "training_manifest_sha256": "b11aaf3bcaf01f58248781385c9c7d8d2c312a3975a17673ebabed0e599cf898",
+            "evaluation_manifest_sha256": "d64876c74c34f08609c158a829ad36fce28669764289974520ae9c3b7bb148b9",
+            "prediction_sha256": "590f5f783a58fc1d67744479fb990eb551bc1597f286f0ddc1595c12a07dc3b7",
+            "checkpoint_model_sha256": "1d054135f6b00ed732d75b2c8415da229c9fa08038c4ee360540afa3b8942ef0",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "b_bidirectional",
+          "seed": 43,
+          "directory": "outputs/mac/alignment-ablation/matched_main/b_bidirectional/seed43",
+          "metrics": {
+            "HR@1": 0.04367968232958306,
+            "HR@10": 0.08603573792190602,
+            "NDCG@10": 0.06294181215592516
+          },
+          "actual": {
+            "optimizer_updates": 250,
+            "sample_exposures": 2000,
+            "sample_exposures_by_task": {
+              "title_to_sid": 500,
+              "sid_to_title": 500,
+              "history_to_sid": 1000
+            },
+            "input_token_positions": 183930,
+            "supervised_token_positions": 21836,
+            "supervised_token_positions_by_task": {
+              "title_to_sid": 2500,
+              "sid_to_title": 14336,
+              "history_to_sid": 5000
+            },
+            "actual_epochs": 1.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 4500,
+            "actual_sid_positive_positions_by_task": {
+              "title_to_sid": 1500,
+              "sid_to_title": 0,
+              "history_to_sid": 3000
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 632.5462051248178,
+          "provenance": {
+            "training_manifest_sha256": "76fcd775a3fe6342d9419bf6e919001db5683546f8db60b0ed502ff713a12c0f",
+            "evaluation_manifest_sha256": "55acc27291831bb01c6031edacdb94343e2f2ecb3fd38a2c7f603026178efa28",
+            "prediction_sha256": "95c4f71eb39f499a825382e3200bf9e34cb0af327af3c419984ee2f5bdd69b1b",
+            "checkpoint_model_sha256": "914b3c73cc52416acaf07dd9d3c62c128d4b16ccf5aeb01f17863319e5020df3",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "b_bidirectional",
+          "seed": 44,
+          "directory": "outputs/mac/alignment-ablation/matched_main/b_bidirectional/seed44",
+          "metrics": {
+            "HR@1": 0.046547540260313255,
+            "HR@10": 0.08515332009706596,
+            "NDCG@10": 0.06263278639419295
+          },
+          "actual": {
+            "optimizer_updates": 250,
+            "sample_exposures": 2000,
+            "sample_exposures_by_task": {
+              "title_to_sid": 500,
+              "sid_to_title": 500,
+              "history_to_sid": 1000
+            },
+            "input_token_positions": 183930,
+            "supervised_token_positions": 21836,
+            "supervised_token_positions_by_task": {
+              "title_to_sid": 2500,
+              "sid_to_title": 14336,
+              "history_to_sid": 5000
+            },
+            "actual_epochs": 1.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 4500,
+            "actual_sid_positive_positions_by_task": {
+              "title_to_sid": 1500,
+              "sid_to_title": 0,
+              "history_to_sid": 3000
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 595.5171007905155,
+          "provenance": {
+            "training_manifest_sha256": "fc3225062316cbce7663eab319bacd9fa4f6e363958b8679089242e17578df1f",
+            "evaluation_manifest_sha256": "387604e0b0ed6f5fe2cc05c1489e81cbac57163041eab6bc1e5878939706d099",
+            "prediction_sha256": "0f75f272f3db133faf856bde2470a4e2d47673d17c759139475ead4ba293633c",
+            "checkpoint_model_sha256": "4eb2958278fe095661510d0d73e7da6a4c406867099fef7ee8c14eee167fdd7f",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "c_history_title",
+          "seed": 42,
+          "directory": "outputs/mac/alignment-ablation/matched_steps/c_history_title/seed42",
+          "metrics": {
+            "HR@1": 0.042797264504743,
+            "HR@10": 0.11096404147363777,
+            "NDCG@10": 0.07259213257522251
+          },
+          "actual": {
+            "optimizer_updates": 375,
+            "sample_exposures": 3000,
+            "sample_exposures_by_task": {
+              "history_to_title": 1000,
+              "history_to_sid": 1000,
+              "sid_to_title": 500,
+              "title_to_sid": 500
+            },
+            "input_token_positions": 311515,
+            "supervised_token_positions": 51661,
+            "supervised_token_positions_by_task": {
+              "history_to_title": 29825,
+              "history_to_sid": 5000,
+              "sid_to_title": 14336,
+              "title_to_sid": 2500
+            },
+            "actual_epochs": 1.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 4500,
+            "actual_sid_positive_positions_by_task": {
+              "history_to_title": 0,
+              "history_to_sid": 3000,
+              "sid_to_title": 0,
+              "title_to_sid": 1500
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 1015.6501034582034,
+          "provenance": {
+            "training_manifest_sha256": "2f5dce7e3f6ef610021a3c3c5400067cd010636a40fb37f1f586b8aca42e7f5e",
+            "evaluation_manifest_sha256": "9f62358c4e4838920b0b140512f19a98e1d80bb5771d0c4bdd5afb94dd20ef8d",
+            "prediction_sha256": "d2d2609ffd58320f41b1319be23e71603a715c4077205b6b612a135e225ba7b7",
+            "checkpoint_model_sha256": "21319afa0e16b668262d15b284dbfa70b20cae76947bafa74c71fedd04f82766",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "c_history_title",
+          "seed": 43,
+          "directory": "outputs/mac/alignment-ablation/matched_steps/c_history_title/seed43",
+          "metrics": {
+            "HR@1": 0.043238473417163026,
+            "HR@10": 0.09177145378336643,
+            "NDCG@10": 0.06404828913348096
+          },
+          "actual": {
+            "optimizer_updates": 375,
+            "sample_exposures": 3000,
+            "sample_exposures_by_task": {
+              "history_to_title": 1000,
+              "history_to_sid": 1000,
+              "sid_to_title": 500,
+              "title_to_sid": 500
+            },
+            "input_token_positions": 311515,
+            "supervised_token_positions": 51661,
+            "supervised_token_positions_by_task": {
+              "history_to_title": 29825,
+              "history_to_sid": 5000,
+              "sid_to_title": 14336,
+              "title_to_sid": 2500
+            },
+            "actual_epochs": 1.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 4500,
+            "actual_sid_positive_positions_by_task": {
+              "history_to_title": 0,
+              "history_to_sid": 3000,
+              "sid_to_title": 0,
+              "title_to_sid": 1500
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 1015.2185678742826,
+          "provenance": {
+            "training_manifest_sha256": "cb7150900f703bf926189c11f9dcf186fa52fd139465016e2724a498e0c2e0a2",
+            "evaluation_manifest_sha256": "0aa035c407480a9c11cb57a8c64d1eba73266432971e31b2cecc2451f3bd9aca",
+            "prediction_sha256": "062475b99027b7af5b15cc5ae093deca01e2e846f0b5afda94cb68a9a99cede4",
+            "checkpoint_model_sha256": "e805957fda7f5991eb2589e71c8165f19b7c5bc31efa37dba945ba84715ab7fa",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        },
+        {
+          "arm": "c_history_title",
+          "seed": 44,
+          "directory": "outputs/mac/alignment-ablation/matched_steps/c_history_title/seed44",
+          "metrics": {
+            "HR@1": 0.046547540260313255,
+            "HR@10": 0.0986101919258769,
+            "NDCG@10": 0.06953334145685024
+          },
+          "actual": {
+            "optimizer_updates": 375,
+            "sample_exposures": 3000,
+            "sample_exposures_by_task": {
+              "history_to_title": 1000,
+              "history_to_sid": 1000,
+              "sid_to_title": 500,
+              "title_to_sid": 500
+            },
+            "input_token_positions": 311515,
+            "supervised_token_positions": 51661,
+            "supervised_token_positions_by_task": {
+              "history_to_title": 29825,
+              "history_to_sid": 5000,
+              "sid_to_title": 14336,
+              "title_to_sid": 2500
+            },
+            "actual_epochs": 1.0,
+            "effective_batch_size": 8,
+            "actual_sid_positive_positions": 4500,
+            "actual_sid_positive_positions_by_task": {
+              "history_to_title": 0,
+              "history_to_sid": 3000,
+              "sid_to_title": 0,
+              "title_to_sid": 1500
+            },
+            "actual_sid_positive_covered_tokens": 560
+          },
+          "training_seconds": 987.3692911248654,
+          "provenance": {
+            "training_manifest_sha256": "34999ecd889629dda7eab4a5c30ce22292eba3cfccb852adf7239e2982dee08c",
+            "evaluation_manifest_sha256": "5343f986780aed0d5c3310e7735e751b32c8e909695f6f5d3d44ac469e1aa5d2",
+            "prediction_sha256": "8b80969da44fa1770f386cee5a87b5f3484e4210dfba06879cadd06cb0e78908",
+            "checkpoint_model_sha256": "f34c5023095a3bb2f428fdc636c59f1cc00db26de3e0c8b87cdd815e547c47de",
+            "source_commit": "3eff1c45f24dde1067ed168fe80628ae9bf85cfb",
+            "source_package_sha256": "3936173856dd965b348917bcff9d55c23b98e21a0b085168951a6b1fdcd90ed3"
+          }
+        }
+      ],
+      "paired_differences": {
+        "b_bidirectional_minus_a_main": {
+          "metrics": {
+            "HR@1": {
+              "mean": 0.00029413927494668923,
+              "sample_standard_deviation": 0.0005551757066895158
+            },
+            "HR@10": {
+              "mean": 0.00264725347452018,
+              "sample_standard_deviation": 0.011931010176915915
+            },
+            "NDCG@10": {
+              "mean": 0.00048515276872040936,
+              "sample_standard_deviation": 0.005372482129675314
+            }
+          },
+          "by_seed": [
+            {
+              "seed": 42,
+              "metric_differences": {
+                "HR@1": -0.00022060445621001346,
+                "HR@10": 0.015883520847121108,
+                "NDCG@10": 0.006647556828809256
+              }
+            },
+            {
+              "seed": 43,
+              "metric_differences": {
+                "HR@1": 0.0002206044562100204,
+                "HR@10": -0.007279947054930513,
+                "NDCG@10": -0.0032142291573340476
+              }
+            },
+            {
+              "seed": 44,
+              "metric_differences": {
+                "HR@1": 0.0008824178248400608,
+                "HR@10": -0.0006618133686300542,
+                "NDCG@10": -0.0019778693653139806
+              }
+            }
+          ]
+        },
+        "c_history_title_minus_b_bidirectional": {
+          "metrics": {
+            "HR@1": {
+              "mean": -0.0002941392749466869,
+              "sample_standard_deviation": 0.00025473208435456654
+            },
+            "HR@10": {
+              "mean": 0.006912272961247153,
+              "sample_standard_deviation": 0.006042844254445698
+            },
+            "NDCG@10": {
+              "mean": 0.002604399396403473,
+              "sample_standard_deviation": 0.0037769587228655473
+            }
+          },
+          "by_seed": [
+            {
+              "seed": 42,
+              "metric_differences": {
+                "HR@1": -0.0004412089124200269,
+                "HR@10": 0.001544231193470108,
+                "NDCG@10": -0.0001938338510026616
+              }
+            },
+            {
+              "seed": 43,
+              "metric_differences": {
+                "HR@1": -0.00044120891242003385,
+                "HR@10": 0.005735715861460405,
+                "NDCG@10": 0.0011064769775557953
+              }
+            },
+            {
+              "seed": 44,
+              "metric_differences": {
+                "HR@1": 0.0,
+                "HR@10": 0.013456871828810946,
+                "NDCG@10": 0.006900555062657285
+              }
+            }
+          ]
+        },
+        "c_history_title_minus_a_main": {
+          "metrics": {
+            "HR@1": {
+              "mean": 2.3129646346357427e-18,
+              "sample_standard_deviation": 0.0007954006784610577
+            },
+            "HR@10": {
+              "mean": 0.009559526435767332,
+              "sample_standard_deviation": 0.00989118484152077
+            },
+            "NDCG@10": {
+              "mean": 0.003089552165123882,
+              "sample_standard_deviation": 0.004565632281370901
+            }
+          },
+          "by_seed": [
+            {
+              "seed": 42,
+              "metric_differences": {
+                "HR@1": -0.0006618133686300404,
+                "HR@10": 0.017427752040591216,
+                "NDCG@10": 0.006453722977806595
+              }
+            },
+            {
+              "seed": 43,
+              "metric_differences": {
+                "HR@1": -0.00022060445621001346,
+                "HR@10": -0.001544231193470108,
+                "NDCG@10": -0.0021077521797782522
+              }
+            },
+            {
+              "seed": 44,
+              "metric_differences": {
+                "HR@1": 0.0008824178248400608,
+                "HR@10": 0.012795058460180891,
+                "NDCG@10": 0.004922685697343304
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "reuse": {
+    "arm": "c_history_title",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "source_budget": "matched_steps",
+    "target_budget": "matched_main",
+    "independent_additional_runs": 0,
+    "verification": "Identical configuration, source, environment, base weights, checkpoint and predictions."
+  },
+  "provenance": {
+    "source_reports": [
+      {
+        "path": "outputs/mac/alignment-ablation/matched_steps/comparison/comparison.json",
+        "sha256": "46931bb902da090912ad984b85585ad8ea3b1007985d1e4282ac2c6d4aefacf5"
+      },
+      {
+        "path": "outputs/mac/alignment-ablation/matched_main/comparison/comparison.json",
+        "sha256": "8c43a2823ed22ee040983c86eb0443bc7e949c222cd88fa150b5bffb53963e27"
+      }
+    ],
+    "shared_data": {
+      "sources": {
+        "train": {
+          "path": "data/Amazon/train/Industrial_and_Scientific_5_2016-10-2018-11.csv",
+          "sha256": "da5f2af4f5047e18023dd4792f65a48bd7c8eab90447dd682fb48ca255d25f8c"
+        },
+        "valid": {
+          "path": "data/Amazon/valid/Industrial_and_Scientific_5_2016-10-2018-11.csv",
+          "sha256": "12bbb02bced0bd754a8b4e0f9ca4086416e30d12b0b73a2c95e7b195dd67385a"
+        },
+        "test": {
+          "path": "data/Amazon/test/Industrial_and_Scientific_5_2016-10-2018-11.csv",
+          "sha256": "973dd1db4fd549f3f2b40a0f039dbae157ebb92c716197cc246401e4e82c3a46"
+        },
+        "index": {
+          "path": "data/Amazon/index/Industrial_and_Scientific.index.json",
+          "sha256": "53f1aefbe8b8aa774326c122606c6525300c5a325e7b78817739d465aeb335f8"
+        },
+        "items": {
+          "path": "data/Amazon/index/Industrial_and_Scientific.item.json",
+          "sha256": "937600c7a03652f55864a1d12d6e9fe8ca3e24ecc4e255a88216b25c5f949496"
+        }
+      },
+      "frozen_bundle_manifest_sha256": "cc3565d43dc8e6abaa2b838afd04853cb65765f06853395bd6152fc1f4d1c9a6",
+      "index_sha256": "e4e46d1e45ac0299fc2b567b3665f2db0548244d2774408fbf06dea4f8732825",
+      "validation_sha256": "6cd2af90e524dbca5485f5ed71deabb69b06b5c27a4af81bfe3eec7054c528df",
+      "testing_sha256": "af770cccdf5e30c96c7b16888df260ef29f21b6ee6a6950befc35ed337e71efc",
+      "test_identity_sha256": "f6470713cfc4046886e032314cbca9648c8c903840a6c624c585ce2bb3bb5270"
+    },
+    "source_csv": {
+      "path": "outputs/mac/alignment-ablation/matched_main/comparison/cross-budget.csv",
+      "sha256": "857cc3515f53d3f84ff6cd88fa67834eee27afa708d30e558ed5557dc31896b7"
+    },
+    "final_audit": {
+      "path": "outputs/mac/alignment-ablation/matched_main/monitor/final-audit.json",
+      "sha256": "688268f1b2aedf20cc3592081c2f1c630194b4d04a11895967bad81514973beb"
+    }
+  },
+  "notes": [
+    "matched_main fixes recommendation record exposure to 1000, not compute or token counts.",
+    "Total steps and linear learning-rate trajectories differ across matched_main arms.",
+    "C runs are shared across budgets; they are not independent repeated experiments.",
+    "Three model seeds and unadjusted per-seed intervals do not establish statistical significance.",
+    "Metrics use complete SIDs; colliding items cannot be distinguished.",
+    "Only aggregate metrics and fingerprints are published; original paths refer to local artifacts."
+  ]
+}

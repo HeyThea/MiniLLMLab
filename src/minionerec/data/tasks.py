@@ -8,6 +8,7 @@ HEADER = (
     "### Instruction:\n"
 )
 REC_INSTRUCTION = "Can you predict the next possible item that the user may expect?"
+TASK_NAMES = ("history_to_sid", "sid_to_title", "title_to_sid", "history_to_title")
 
 
 def parse_history(value):

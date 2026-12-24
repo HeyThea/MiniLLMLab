@@ -1,0 +1,9 @@
+# B: A plus the same frozen 500 SID-to-title and 500 title-to-SID records.
+extends: mac_baseline
+workspace: ..
+output_dir: outputs/mac/alignment-ablation/matched_steps/b_bidirectional/seed42
+data:
+  tasks:
+    - history_to_sid
+    - sid_to_title
+    - title_to_sid

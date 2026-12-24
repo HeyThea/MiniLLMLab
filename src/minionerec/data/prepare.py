@@ -7,7 +7,7 @@ from collections import Counter
 from minionerec.core.artifacts import (digest, object_digest, read_json, read_jsonl,
                                       start_run, write_json, write_jsonl)
 from minionerec.core.config import resolve_path
-from minionerec.data.tasks import parse_history
+from minionerec.data.tasks import TASK_NAMES, parse_history
 from minionerec.sid.catalog import Catalog
 
 
@@ -138,13 +138,15 @@ def prepare_data(config):
                for i, row in enumerate(alignment, 1)]
     fusion = [{"sample_id": f"history_to_title:{row['sample_id']}", "task": "history_to_title",
                "history": row["history"], "target": sid_titles[row["item_sid"]]} for row in selected]
+    active_tasks = config["data"].get("tasks", TASK_NAMES)
+    training = [row for row in main + aligned + fusion if row["task"] in active_tasks]
     validation = select_rows(valid, config["data"]["validation_samples"], config["data_seed"])
     test_count = config["data"]["test_samples"]
     if test_count is not None and test_count > len(test):
         raise ValueError("Requested more test samples than available")
     testing = test if test_count is None else test[:test_count]
     destination.mkdir(parents=True)
-    write_jsonl(destination / "training.jsonl", main + aligned + fusion)
+    write_jsonl(destination / "training.jsonl", training)
     write_jsonl(destination / "validation.jsonl", [
         {"sample_id": row["sample_id"], "task": "history_to_sid",
          "history": row["history"], "target": row["item_sid"]} for row in validation])
@@ -152,15 +154,19 @@ def prepare_data(config):
     write_json(destination / "index.json", catalog.mapping)
     write_json(destination / "sample_ids.json", {
         "data_seed": config["data_seed"],
-        "training": [row["sample_id"] for row in main + aligned + fusion],
+        "training": [row["sample_id"] for row in training],
         "validation": [row["sample_id"] for row in validation],
         "testing": [row["sample_id"] for row in testing]})
     manifest.update(status="complete", data_seed=config["data_seed"],
                     sources={key: {"path": str(path), "sha256": digest(path)}
                              for key, path in paths.items()},
                     source_rows={"train": len(train), "valid": len(valid), "test": len(test)},
-                    task_rows=dict(Counter(row["task"] for row in main + aligned + fusion)),
-                    training_rows=len(main + aligned + fusion), validation_rows=len(validation),
+                    active_tasks=list(active_tasks),
+                    task_identity_sha256={
+                        task: object_digest([row for row in training if row["task"] == task])
+                        for task in active_tasks},
+                    task_rows=dict(Counter(row["task"] for row in training)),
+                    training_rows=len(training), validation_rows=len(validation),
                     test_rows=len(testing), test_identity_sha256=object_digest(sample_identity(testing)),
                     catalog=catalog.diagnostics())
     manifest["artifact_sha256"] = {path.name: digest(path) for path in destination.iterdir()

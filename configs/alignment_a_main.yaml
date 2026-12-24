@@ -1,0 +1,7 @@
+# A: the recommendation task alone; 1,000 frozen training records.
+extends: mac_baseline
+workspace: ..
+output_dir: outputs/mac/alignment-ablation/matched_steps/a_main/seed42
+data:
+  tasks:
+    - history_to_sid

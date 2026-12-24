@@ -103,21 +103,33 @@ def train(config):
             batch["task_weights"] = torch.tensor(
                 [parameters["task_weights"].get(row["task"], 1) for row in records],
                 dtype=torch.float32)
+            batch["tasks"] = [row["task"] for row in records]
             return batch
 
         class ObservedTrainer(transformers.Trainer):
-            exposures = 0
-            actual_sid_counts = Counter()
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                self.exposures = 0
+                self.actual_sid_counts = Counter()
+                self.task_exposures = Counter()
+                self.supervised_positions = Counter()
+                self.sid_positions = Counter()
+                self.input_positions = 0
 
             def training_step(self, model, inputs, num_items_in_batch=None):
                 self.exposures += len(inputs["labels"])
-                self.actual_sid_counts.update(
-                    value for row in inputs["labels"].detach().cpu().tolist()
-                    for value in row if value in sid_ids)
+                self.input_positions += int(inputs["attention_mask"].sum().item())
+                for task, labels in zip(inputs["tasks"], inputs["labels"].detach().cpu().tolist()):
+                    self.task_exposures[task] += 1
+                    self.supervised_positions[task] += sum(value != -100 for value in labels)
+                    positive = [value for value in labels if value in sid_ids]
+                    self.sid_positions[task] += len(positive)
+                    self.actual_sid_counts.update(positive)
                 return super().training_step(model, inputs, num_items_in_batch)
 
             def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
                 weights = inputs.pop("task_weights")
+                inputs.pop("tasks")
                 if (parameters["sid_loss_weight"] == 1
                         and all(value == 1 for value in parameters["task_weights"].values())):
                     return super().compute_loss(model, inputs, return_outputs, num_items_in_batch)
@@ -161,10 +173,15 @@ def train(config):
                 raise ValueError("Validation loss is not finite")
             actual = {"optimizer_updates": trainer.state.global_step,
                       "sample_exposures": trainer.exposures,
+                      "sample_exposures_by_task": dict(trainer.task_exposures),
+                      "input_token_positions": trainer.input_positions,
+                      "supervised_token_positions": sum(trainer.supervised_positions.values()),
+                      "supervised_token_positions_by_task": dict(trainer.supervised_positions),
                       "actual_epochs": trainer.exposures / len(training),
                       "effective_batch_size": parameters["micro_batch_size"]
                       * parameters["gradient_accumulation_steps"],
                       "actual_sid_positive_positions": sum(trainer.actual_sid_counts.values()),
+                      "actual_sid_positive_positions_by_task": dict(trainer.sid_positions),
                       "actual_sid_positive_covered_tokens": len(trainer.actual_sid_counts)}
             write_json(directory / "training_log.json", trainer.state.log_history)
             checkpoint.mkdir()

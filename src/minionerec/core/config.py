@@ -6,6 +6,8 @@ from pathlib import Path
 
 import yaml
 
+from minionerec.data.tasks import TASK_NAMES
+
 
 def merge(base, overrides):
     result = deepcopy(base)
@@ -71,6 +73,11 @@ def validate_config(config):
     count = config["data"]["test_samples"]
     if count is not None and (not isinstance(count, int) or count < 1):
         raise ValueError("data.test_samples must be null or positive")
+    tasks = config["data"].get("tasks", list(TASK_NAMES))
+    if (not isinstance(tasks, list) or not tasks
+            or any(not isinstance(task, str) or task not in TASK_NAMES for task in tasks)
+            or len(tasks) != len(set(tasks))):
+        raise ValueError("data.tasks must be a nonempty list of unique supported task names")
     evaluation = config["evaluation"]
     if evaluation["top_k"] < 1 or evaluation["num_beams"] < evaluation["top_k"]:
         raise ValueError("num_beams must be >= top_k >= 1")

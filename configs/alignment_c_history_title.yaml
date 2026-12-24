@@ -1,0 +1,10 @@
+# C: B plus 1,000 history-to-title records sharing A's original interactions.
+extends: mac_baseline
+workspace: ..
+output_dir: outputs/mac/alignment-ablation/matched_steps/c_history_title/seed42
+data:
+  tasks:
+    - history_to_sid
+    - sid_to_title
+    - title_to_sid
+    - history_to_title
