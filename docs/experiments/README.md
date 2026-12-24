@@ -2,6 +2,19 @@
 
 本目录保留实验报告、聚合指标、CSV 和来源指纹。模型权重、完整逐样本预测、训练日志及临时脚本保存在本地 `outputs/`，不随仓库发布。
 
+## 按问题查找证据
+
+第一次阅读建议从 [学习总览](../learning/README.md) 开始；下表将核心问题对应到原始实验记录。
+
+| 核心问题与阅读入口 | 实验依据 |
+|---|---|
+| [模型如何根据用户历史预测下一商品？](../learning/01-pipeline.md) | [工程实施验收](acceptance-20261222/report.md) |
+| [为什么 loss 下降，推荐仍可能零命中？](../learning/02-sid.md) | [初始化配对](new289-20261222/report.md)、[统一对比](unified-20261222/report.md) |
+| [模型是否超过热门推荐，历史是否影响预测？](../learning/03-evaluation.md) | [完整测试复核](acceptance-20261222/fulltest-final/report.md)、[历史消融](acceptance-20261222/history-ablation/report.md) |
+| [标题辅助监督能否改善下一商品推荐？](../learning/04-title-alignment.md) | [两种预算对照](alignment-20261224/report.md) |
+
+## 按实验批次追溯
+
 | 结果组 | 范围 | 入口 |
 |---|---|---|
 | 统一实验对比 | 22 条记录、12 次独立训练；明确区分 128 条和完整测试、复用权重与探索性重排 | [报告](unified-20261222/report.md) · [CSV](unified-20261222/comparison.csv) · [JSON](unified-20261222/comparison.json) |
