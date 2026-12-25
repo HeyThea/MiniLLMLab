@@ -10,9 +10,12 @@ import json
 import os
 from collections import defaultdict
 
-import faiss
 import numpy as np
-from tqdm import tqdm
+
+if __package__:
+    from ._cli import run, training_arguments
+else:
+    from _cli import run, training_arguments
 
 
 def pairwise_sq_dists_batch(X, C, C_norm2=None):
@@ -27,6 +30,9 @@ def pairwise_sq_dists_batch(X, C, C_norm2=None):
 
 
 def train_faiss_rq(data, num_levels=3, codebook_size=256, verbose=True):
+    import faiss
+    if num_levels < 1 or codebook_size < 2 or codebook_size & (codebook_size - 1):
+        raise ValueError("num_levels must be positive and codebook_size must be a power of two >= 2")
     N, d = data.shape
     if verbose:
         print("Training FAISS ResidualQuantizer")
@@ -86,6 +92,7 @@ def encode_with_rq(rq, data, codebook_size, verbose=True):
 
 
 def get_rq_codebooks(rq):
+    import faiss
     M, d = rq.M, rq.d
     nbits0 = get_first_nbits(rq)      
     K = 1 << nbits0
@@ -118,7 +125,10 @@ def estimate_tau(residuals, centroids, sample_size=4000,
 def sinkhorn_balance_level(residuals, centroids, capacities=None, *,
                            batch_size=8192, iters=30, tau=None,
                            verbose=True, topk=32, seed=42):
-    import ot                                     
+    # This path uses NumPy only; POT's automatic Torch import loads a second
+    # OpenMP runtime alongside FAISS on macOS.
+    os.environ["POT_BACKEND_DISABLE_PYTORCH"] = "1"
+    import ot
     rng = np.random.RandomState(seed)
     N, d = residuals.shape
     K = centroids.shape[0]
@@ -230,11 +240,11 @@ def save_indices_json(codes, path, use_prefix=True):
     print("Saved indices:", path)
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(
         description="FAISS-RQ + Sinkhorn uniform mapping")
     parser.add_argument("--dataset", default="Industrial_and_Scientific")
-    parser.add_argument("--data_path", type=str, default=None)
+    parser.add_argument("--data_path", "--data-path", type=str, default=None)
 
     parser.add_argument("--num_levels", type=int, default=3)
     parser.add_argument("--codebook_size", type=int, default=256)
@@ -243,8 +253,9 @@ def main():
     parser.add_argument("--iters", type=int, default=30,
                         help="Sinkhorn iterations")
     parser.add_argument("--batch_size", type=int, default=8192)
-    parser.add_argument("--output_root", default="../data")
-    args = parser.parse_args()
+    parser.add_argument("--output_root", "--output-root", default="../data")
+    args = parser.parse_args(training_arguments(argv))
+    import faiss
 
     if args.data_path is not None:
         data_path = args.data_path
@@ -289,9 +300,10 @@ def main():
         print("save faiss index failed:", e)
 
 def get_first_nbits(rq):
+    import faiss
     if isinstance(rq.nbits, int):
         return rq.nbits            
     return int(faiss.vector_to_array(rq.nbits).ravel()[0])
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run(main))

@@ -320,7 +320,7 @@ def main(argv=None):
                         default="all")
     parser.add_argument("--budget", choices=("matched_steps", "matched_main"), default="matched_steps")
     parser.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
-    parser.add_argument("--device", choices=("cpu", "mps", "cuda", "auto"))
+    parser.add_argument("--device", help="auto, cpu, mps, cuda or cuda:N")
     parser.add_argument("--model", help="Override all arms with the same cached model or local directory")
     parser.add_argument("--output-root", default="outputs/mac/alignment-ablation")
     parser.add_argument("--dry-run", action="store_true", help="Print configs/budgets/commands without writing")

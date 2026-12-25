@@ -1,4 +1,4 @@
-# MiniMacOneRec Mac 运行指南
+# MiniLLMLab Mac 运行指南
 
 本项目提供可安装 Python 包和统一 CLI，完成数据准备、SFT、目录约束评估、同样本对比与扩展实验。Apple Silicon 的 MPS 已经过真实 Qwen2.5-0.5B 训练和解码验收。
 
@@ -16,9 +16,42 @@ minimaconerec doctor --device cpu
 
 `requirements-mac.txt` 固定本轮训练依赖；`pyproject.toml` 的 `train` 提供训练环境，`dev` 提供构建和测试，`faiss` 是 PRQ / RQ+OPQ 的可选依赖。不安装 CUDA 专属依赖即可运行 Mac 链路。
 
-发行包和推荐 CLI 名为 `minimaconerec`。`minionerec` 旧命令与模块继续兼容；缓存路径仍使用 `minionerec`，便于复用已有虚拟环境和模型。若旧环境仍注册了改名前的发行包，先执行 `python -m pip uninstall minionerec`，再安装本项目依赖。
+发行包和推荐 CLI 名为 `minillmlab`。本页示例保留 `minimaconerec` 别名；`minionerec` 旧命令与模块也继续兼容。旧推荐缓存仍使用 `minionerec`，便于复用虚拟环境和模型。若旧环境仍注册了改名前的发行包，先执行 `python -m pip uninstall minimaconerec minionerec`，再安装本项目依赖。无需预训练权重的新框架配方见[框架指南](framework-quickstart.md)。
 
-设备显式选择不可用时会报错；`--device auto` 按 CUDA → MPS → CPU 选择。CPU/MPS 的已验证配置为 `float32` 与 `eager` attention。CPU 完成基础测试，真实 Qwen 训练以 MPS 为本轮验收设备。
+设备显式选择不可用时会报错；`--device auto` 按兼容的 CUDA 设备 → MPS → CPU 选择。CPU/MPS 的 `float32 + eager/sdpa` 已完成本地小模型训练、保存重载和目录解码检查；真实 Qwen2.5-0.5B 的既有验收使用 MPS。CUDA 代码和测试入口已实现，当前 Mac 没有 NVIDIA GPU，仍待真机验收。
+
+## CPU、MPS 与 CUDA 切换
+
+以下能力覆盖统一 CLI 的 `train/evaluate/history-ablation`；旧版独立训练脚本和各 SID 算法仍使用各自的设备接口。
+
+```bash
+# 保留基线 FP32/eager，只自动选择设备。
+minimaconerec doctor --device auto
+minimaconerec train --config mac_smoke --device auto --output-dir outputs/portable/smoke
+minimaconerec evaluate --config mac_smoke --device auto --output-dir outputs/portable/smoke
+
+# 也自动选择精度和 attention；doctor 默认检查训练所需的前向和反向。
+minimaconerec doctor --device auto --dtype auto --attention auto
+minimaconerec doctor --device cuda:1 --dtype bfloat16 --attention sdpa --purpose evaluate
+```
+
+`--device`、`--dtype`、`--attention` 可用于覆盖 YAML。内置 `mac_smoke/mac_baseline` 保留 `mps/float32/eager`，避免改变原实验口径；选择 `auto` 需要显式传参或修改新配置。训练与评估应使用相同的运行参数和输出目录。切换设备评估已有 checkpoint 时使用新输出目录。
+
+| 设置 | 行为 |
+|---|---|
+| `device: auto` | 按可见编号检查 CUDA，再检查 MPS、CPU；记录每个被拒绝候选的原因 |
+| `device: cuda` / `cuda:N` | `cuda` 固定为 `cuda:0`；`N` 是 `CUDA_VISIBLE_DEVICES` 过滤后的编号；保持单设备，不自动使用多卡 |
+| `dtype: auto` | CUDA 先尝试原生 BF16，再 FP16、FP32；CPU/MPS 使用 FP32 |
+| 显式 `float16/bfloat16` | 仅 CUDA；BF16 检查所选 GPU 的原生能力；不满足时直接报错 |
+| `attention: auto` | 先检查 SDPA，失败则检查 eager；显式 attention 不自动替换 |
+| CUDA 混合精度训练 | FP32 参数与优化器更新，FP16/BF16 autocast；FP16 由 Trainer 使用梯度缩放 |
+| 推理精度 | 模型权重使用解析后的 dtype；FP32 checkpoint 可在 CPU/MPS 上重新加载 |
+
+运行前检查会实际执行小张量的投影、因果 attention，训练时还检查反向梯度；检查发生在数据准备和模型加载前。它能发现基础设备和算子不可用，但不证明大模型能放入显存，也不覆盖任意模型的全部算子。模型加载、训练或解码途中失败时保留失败清单，不自动切换设备重跑。`flash_attention_2`、量化、多卡和分布式启动尚不在此路径的支持范围。
+
+`doctor`、`training_manifest.json`、`evaluation_manifest.json` 的 `runtime` 字段记录请求值、实际设备／dtype／attention、参数 dtype、混合精度模式和回退原因。Trainer 与 Accelerate 使用同一设备；每轮结束恢复相关环境变量和共享设备状态，避免前一轮 FP16 污染后续 CPU/MPS 运行。
+
+CPU/NVIDIA 主机可使用 `python -m pip install -e ".[train,dev]"`。NVIDIA 需要支持该 GPU/驱动的 PyTorch 2.8 CUDA 构建；只有 CPU 构建时，`doctor --device cuda:0` 会失败。`.[cuda]` 中的 bitsandbytes 是旧流程的可选依赖，普通 CUDA SFT 不需要安装它。MLX、ROCm、XPU 尚未接入这里的运行策略。
 
 默认 `model: Qwen/Qwen2.5-0.5B`、`local_files_only: true` 只读取本机缓存。若权重在其他本地目录，可新建配置：
 
@@ -109,16 +142,76 @@ minimaconerec history-ablation --config mac_baseline \
 
 现有 SID 算法通过统一入口调用：
 
+统一入口支持 `prq`、`rq_opq`、`simhash`、`rq_vae`、`rq_kmeans`、
+`rq_kmeans_constrained`、`rq_kmeans_plus` 七种方法。安装全部可选依赖：
+
+```bash
+python -m pip install -e ".[train,faiss,sid]"
+```
+
+`sid` extra 提供 scikit-learn、Polars、k-means-constrained 和 POT；
+神经网络量化器需要 `train`，FAISS 方法需要 `faiss`。查看帮助不加载这些可选依赖。
+
 ```bash
 minimaconerec sid --method prq -- --help
 minimaconerec sid --method rq_opq -- --help
 minimaconerec sid --method simhash -- --help
+minimaconerec sid --method rq_vae -- --help
+minimaconerec sid --method rq_kmeans -- --help
+minimaconerec sid --method rq_kmeans_constrained -- --help
+minimaconerec sid --method rq_kmeans_plus -- --help
 minimaconerec sid --method simhash -- \
   --embeddings data/Amazon/index/Industrial_and_Scientific.emb-qwen-td.npy \
   --item-meta data/Amazon/index/Industrial_and_Scientific.item.json \
   --dataset Industrial_and_Scientific \
   --seed 42 --output-dir outputs/sid/new-simhash
 ```
+
+FAISS 和约束版直接生成索引；原有下划线参数继续可用：
+
+```bash
+minimaconerec sid --method rq_kmeans -- \
+  --data_path /path/to/Industrial_and_Scientific.emb-qwen-td.npy \
+  --dataset Industrial_and_Scientific --output_root outputs/sid/faiss
+
+minimaconerec sid --method rq_kmeans_constrained -- \
+  --data_path /path/to/Industrial_and_Scientific.emb-qwen-td.npy \
+  --dataset Industrial_and_Scientific --output-dir outputs/sid/constrained \
+  --k 256 --l 3
+```
+
+FAISS 导出到 `output_root/数据集名/数据集名.faiss-rq.index.json`，`--uniform`
+开启 POT/Sinkhorn 均衡步骤，此 NumPy 路径禁用 POT 的 PyTorch 后端以避免 Mac OpenMP 冲突。
+约束版导出 `数据集名.index.json`、
+`数据集名.codebooks_constrained.npz` 和原始编码。两种实现默认使用向量行号作为商品 ID。
+
+RQ-VAE 和 RQ-KMeans+ 分为 `fit` 训练、`encode` 导出；省略 `fit` 也兼容原训练参数：
+
+```bash
+minimaconerec sid --method rq_vae -- fit \
+  --data_path /path/to/Industrial_and_Scientific.emb-qwen-td.npy \
+  --device cpu --output-dir outputs/sid/rq-vae-training
+
+minimaconerec sid --method rq_kmeans_plus -- fit \
+  --data_path /path/to/Industrial_and_Scientific.emb-qwen-td.npy \
+  --pretrained_codebook_path outputs/sid/constrained/Industrial_and_Scientific.codebooks_constrained.npz \
+  --e_dim 2560 --device cpu --output-dir outputs/sid/rq-plus-training
+
+minimaconerec sid --method rq_vae -- encode \
+  --data_path /path/to/Industrial_and_Scientific.emb-qwen-td.npy \
+  --checkpoint /path/to/best_collision_model.pth --output-dir outputs/sid/rq-vae
+
+minimaconerec sid --method rq_kmeans_plus -- encode \
+  --data_path /path/to/Industrial_and_Scientific.emb-qwen-td.npy \
+  --checkpoint /path/to/best_collision_model.pth --output-dir outputs/sid/rq-plus
+```
+
+训练输出 checkpoint 子目录；`encode` 从 checkpoint 的配置恢复网络结构，默认使用 CPU，
+支持 `--item-ids` 指定向量行到商品 ID 的 JSON 列表。RQ-KMeans+ 的 `--e_dim` 必须等于
+实际向量维度，上例的 2560 仅适用于对应维度。训练省略 `--device` 时沿用旧脚本的 `cuda:0`。
+导出默认保留输入文件名前缀，例如 `Industrial_and_Scientific.index.json`；已有索引需要
+新输出目录或显式 `--overwrite`。RQ-VAE 沿用最后一级 Sinkhorn 碰撞重分配（可能仍有碰撞），
+RQ-KMeans+ 沿用编码加一和碰撞组内按行号追加后缀的规则。
 
 SimHash 接收无 padding 行的 `[商品数, 向量维度]` NumPy 矩阵，输出三段语义码与一段消碰撞后缀。替换 SID 算法后需重新生成交互 CSV 中的历史和目标 SID，保持商品 ID 对齐；不能仅替换 index 文件。目录和解码器支持实际 SID 长度，碰撞情况会进入报告。
 
@@ -127,7 +220,7 @@ SimHash 接收无 padding 行的 `[商品数, 向量维度]` NumPy 矩阵，输�
 每轮保留配置、包版本、源码指纹、数据指纹与样本 ID；训练保留 SID 初始化诊断、监督统计、实际更新 / 曝光数和 checkpoint；评估保留逐样本预测、热门基线、候选多样性、HR@1、HR@10、NDCG@10 与报告。MPS 内存为同步后的当前分配量，不作为峰值显存。
 
 ```bash
-python -m pip install -e ".[train,dev,faiss]"
+python -m pip install -e ".[train,dev,faiss,sid]"
 python -m pytest
 python -m pytest sid_generation/tests
 python -m build --wheel --outdir "$HOME/.cache/minimaconerec/wheels"
@@ -153,6 +246,10 @@ Mac/MPS 任务要求实际可用的 MPS 后端，并关闭 `PYTORCH_ENABLE_MPS_F
 每次运行创建独立虚拟环境和输出目录，首次下载公开的 `Qwen/Qwen2.5-0.5B` 权重到 Hugging Face 缓存。安装依赖和下载权重需要网络。后续使用 `mac_smoke` 的本地缓存模式，固定 MPS、float32 和 eager attention，依次执行数据准备、训练、评估。`.github/scripts/check_mps_results.py` 核对实际设备、两次参数更新、样本曝光数、有限验证损失、checkpoint 校验和、四条合法预测和重算指标。小规模检查只验证链路，不要求短训练超过热门基线。
 
 任务上传环境、测试 XML、训练和评估清单、预测及 `mps_acceptance.json`，保留七天；模型权重和虚拟环境不上传。
+
+新增 `.github/workflows/cuda-runtime.yml` 提供手动触发的 NVIDIA 验收，要求在线的 `self-hosted, linux, x64, cuda` runner。先运行显式 CUDA `doctor`，没有可用 CUDA 会直接失败，再执行设备策略及小模型训练／重载／解码测试。FP32、FP16、BF16 与 `cuda:1` 分项记录；不支持原生 BF16 或只有一张可见 GPU 时，对应用例跳过，不能据此声称这些能力已验收。
+
+本地可执行 `python -m pytest tests/test_device_runtime.py -rs` 查看各项通过和跳过原因。CPU/MPS 与模拟 CUDA 策略测试不替代 NVIDIA 真机测试；本次实现尚未运行 CUDA 工作流。
 
 在已安装依赖且已有模型缓存的 Mac 上，可以运行同一组链路检查：
 

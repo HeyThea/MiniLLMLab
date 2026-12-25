@@ -49,7 +49,7 @@ def object_digest(value):
 
 def environment():
     packages = {}
-    for name in ("minimaconerec", "torch", "transformers", "datasets", "accelerate",
+    for name in ("minillmlab", "minimaconerec", "torch", "transformers", "datasets", "accelerate",
                  "numpy", "pandas", "PyYAML", "psutil"):
         try:
             packages[name] = importlib.metadata.version(name)
@@ -72,6 +72,10 @@ def source_fingerprint(workspace):
                                for p in sorted(source.rglob("*"))
                                if p.suffix in (".py", ".yaml")}
     result["package_sha256"] = object_digest(result["package_files"])
+    framework = source.parent / "minillmlab"
+    result["framework_files"] = {str(p.relative_to(framework)): digest(p)
+                                 for p in sorted(framework.rglob("*.py"))}
+    result["framework_sha256"] = object_digest(result["framework_files"])
     return result
 
 

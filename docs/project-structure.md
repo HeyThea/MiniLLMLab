@@ -1,17 +1,18 @@
-# MiniMacOneRec 项目结构
+# MiniLLMLab 项目结构
 
 项目按三层组织：源码负责可运行的实现，学习文档解释核心问题，实验目录保存可复核的结果。读者从 [README](../README.md) 进入 [学习总览](learning/README.md)，再按需要查看实验依据和源码。
 
-发行包和推荐 CLI 为 `minimaconerec`，`src/minimaconerec/` 提供新模块入口。内部实现继续位于 `src/minionerec/`，保持旧脚本与模块导入兼容。个人修改与上游来源见 [个人修改说明](my-changes.md)。
+发行包和推荐 CLI 为 `minillmlab`，通用框架位于 `src/minillmlab/`。`src/minimaconerec/` 保留旧模块入口，推荐链路与共用 Runtime/SFT 引擎位于 `src/minionerec/`。个人修改与上游来源见 [个人修改说明](my-changes.md)和[致谢](../ACKNOWLEDGEMENTS.md)。
 
 ## 目录与阅读职责
 
 ```text
-MiniMacOneRec/
+MiniLLMLab/
 ├── README.md                 # 项目目标、核心问题、当前结论、快速运行
 ├── src/
-│   ├── minimaconerec/        # 发行包对应的新模块入口
-│   └── minionerec/           # 核心实现
+│   ├── minillmlab/          # 组件、数据角色、Pipeline、任务、SFT、Experiment、recipes
+│   ├── minimaconerec/       # 旧模块入口
+│   └── minionerec/          # 推荐实现及共用 Runtime/SFT 引擎
 ├── configs/                 # 基线、最小验收与对齐实验配置
 ├── scripts/                 # 批量实验与结果汇总
 ├── tests/                   # 应用与实验合同验证
@@ -39,6 +40,11 @@ MiniMacOneRec/
 | 区分个人工作与继承实现 | [个人修改说明](my-changes.md) | [上游 README](../README.upstream.md) |
 
 ## 模块边界
+
+新框架的 `core.py` 定义组件与数据契约，`pipeline.py` 负责训练/验证路由，
+`tasks.py` 转换任务，`sft.py` 管理通用模型，`experiment.py` 负责产物生命周期，
+`recipes.py` 注册已实现配方与后续 Track。使用示例见[框架指南](framework-quickstart.md)。
+新旧 SFT 共用 `minionerec/training/engine.py`，保留原来的加权损失与实际曝光统计。
 
 ```text
 src/minionerec/

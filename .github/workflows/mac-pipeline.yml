@@ -1,4 +1,4 @@
-name: MiniMacOneRec package, CPU and Mac/MPS checks
+name: MiniLLMLab package, CPU and Mac/MPS checks
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -11,8 +11,19 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: python -m pip install -e ".[train,dev,faiss]"
-      - run: python -m build --wheel --outdir /tmp/minimaconerec-wheel
+      - run: python -m pip install -e ".[train,dev,faiss,sid]"
+      - run: python -m build --wheel --outdir /tmp/minillmlab-wheel
+      - name: Install wheel outside the checkout in a clean environment
+        run: |
+          python -m venv /tmp/minillmlab-clean
+          /tmp/minillmlab-clean/bin/python -m pip install /tmp/minillmlab-wheel/*.whl
+          cd /tmp
+          /tmp/minillmlab-clean/bin/minillmlab --help
+          /tmp/minillmlab-clean/bin/minillmlab recipes
+          /tmp/minillmlab-clean/bin/minimaconerec --help
+          /tmp/minillmlab-clean/bin/minionerec --help
+          /tmp/minillmlab-clean/bin/python -c 'import sys; from minillmlab import Pipeline, SFT; from minionerec.core.config import load_config; assert load_config("mac_smoke"); assert "torch" not in sys.modules'
+      - run: minillmlab --help
       - run: minimaconerec --help
       - run: minimaconerec doctor --device cpu
       - run: minionerec --help
@@ -42,7 +53,7 @@ jobs:
           python -m venv "$MPS_OUTPUT_DIR/venv"
           printf '%s\n' "$MPS_OUTPUT_DIR/venv/bin" >> "$GITHUB_PATH"
       - name: Install package and test dependencies
-        run: python -m pip install -e ".[train,dev,faiss]"
+        run: python -m pip install -e ".[train,dev,faiss,sid]"
       - name: Require Apple Silicon and a working MPS backend
         run: |
           python -c 'import platform; assert platform.system() == "Darwin" and platform.machine() == "arm64", "Apple Silicon macOS is required"'
@@ -51,7 +62,7 @@ jobs:
       - name: Build wheel and check CLI
         run: |
           python -m build --wheel --outdir "$MPS_OUTPUT_DIR/wheels"
-          minimaconerec --help
+          minillmlab --help
       - name: Run application tests including MPS parity
         run: python -m pytest tests --junitxml="$MPS_OUTPUT_DIR/application-tests.xml"
       - name: Run SID tests in a separate process

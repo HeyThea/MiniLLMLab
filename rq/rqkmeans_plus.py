@@ -1,30 +1,21 @@
-import pathlib, sys
-sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # repo root, holds npu_support.py
-import npu_support
 import argparse
 import random
-import torch
-import torch.nn as nn
-import numpy as np
 import os
 import logging
-from torch.utils.data import DataLoader
 
-from datasets import EmbDataset
-from models.rqvae import RQVAE
-from trainer import Trainer
-
-
-class ResidualEncoderWrapper(nn.Module):
-
-    def __init__(self, original_encoder):
-        super().__init__()
-        self.mlp = original_encoder
-
-    def forward(self, x):
-        return x + self.mlp(x)
+if __package__:
+    from ._cli import enable_npu, run, training_arguments
+else:
+    from _cli import enable_npu, run, training_arguments
 
 def apply_rqkmeans_plus_strategy(model, codebook_path, device):
+    import numpy as np
+    import torch
+    import torch.nn as nn
+    if __package__:
+        from .models.rqvae import ResidualEncoderWrapper
+    else:
+        from models.rqvae import ResidualEncoderWrapper
     logging.info(">>> [RQ-Kmeans+] Strategy: Applying Residual Connection & Warm-start...")
 
     if hasattr(model, 'encoder'):
@@ -90,8 +81,10 @@ def apply_rqkmeans_plus_strategy(model, codebook_path, device):
     return model
 
 
-def parse_args():
-    parser = argparse.ArgumentParser(description="RQ-KMeans+ Implementation")
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Train RQ-KMeans+ SID quantizers",
+        epilog="Use fit [options] to train, or encode --help to export a checkpoint.")
     parser.add_argument('--lr', type=float, default=1e-4, help='learning rate')
     parser.add_argument('--epochs', type=int, default=5000, help='number of epochs')
     parser.add_argument('--batch_size', type=int, default=2048, help='batch size')
@@ -110,7 +103,7 @@ def parse_args():
     parser.add_argument("--device", type=str, default="cuda:0")
     parser.add_argument("--eval_step", type=int, default=50)
     parser.add_argument('--save_limit', type=int, default=5)
-    parser.add_argument("--ckpt_dir", type=str, default="")
+    parser.add_argument("--ckpt_dir", "--output-dir", type=str, default="")
     parser.add_argument("--learner", type=str, default="AdamW")
     parser.add_argument("--weight_decay", type=float, default=0.0)
     parser.add_argument('--lr_scheduler_type', type=str, default="constant")
@@ -123,9 +116,32 @@ def parse_args():
     parser.add_argument("--kmeans_init", type=bool, default=False)
     parser.add_argument("--kmeans_iters", type=int, default=100)
 
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
-if __name__ == '__main__':
+def main(argv=None):
+    arguments = training_arguments(argv)
+    if arguments[:1] == ["encode"]:
+        if __package__:
+            from .encode import main as encode
+        else:
+            from encode import main as encode
+        return encode(arguments[1:], plus=True)
+    args = parse_args(arguments)
+    if min(args.epochs, args.batch_size, args.eval_step, args.save_limit) < 1:
+        raise ValueError("epochs, batch_size, eval_step and save_limit must be positive")
+    enable_npu()
+    import numpy as np
+    import torch
+    from torch.utils.data import DataLoader
+    if __package__:
+        from .datasets import EmbDataset
+        from .models.rqvae import RQVAE
+        from .trainer import Trainer
+    else:
+        from datasets import EmbDataset
+        from models.rqvae import RQVAE
+        from trainer import Trainer
+
     # Seed setup
     seed = 2024
     random.seed(seed)
@@ -134,7 +150,6 @@ if __name__ == '__main__':
     torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
 
-    args = parse_args()
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
     
     print("=================================================")
@@ -144,10 +159,7 @@ if __name__ == '__main__':
     data = EmbDataset(args.data_path)
 
     if args.e_dim != data.dim:
-        logging.error(f"CRITICAL: For RQ-KMeans+ residual connection, 'e_dim' ({args.e_dim}) "
-                      f"MUST equal input dimension ({data.dim}).")
-        logging.error("Please set --e_dim 2560 (or your data dim).")
-        exit(1)
+        raise ValueError(f"For RQ-KMeans+, e_dim ({args.e_dim}) must equal input dimension ({data.dim})")
 
     model = RQVAE(in_dim=data.dim,
                   num_emb_list=args.num_emb_list,
@@ -179,3 +191,9 @@ if __name__ == '__main__':
     best_loss, best_collision_rate = trainer.fit(data_loader)
 
     print(f"RQ-KMeans+ Final Result -> Loss: {best_loss}, Collision Rate: {best_collision_rate}")
+    print("Checkpoint directory:", trainer.ckpt_dir)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(run(main))

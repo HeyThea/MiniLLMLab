@@ -7,6 +7,17 @@ from .layers import MLPLayers
 from .rq import ResidualVectorQuantizer
 
 
+class ResidualEncoderWrapper(nn.Module):
+    """RQ-KMeans+ encoder; retain the checkpoint's ``encoder.mlp`` keys."""
+
+    def __init__(self, original_encoder):
+        super().__init__()
+        self.mlp = original_encoder
+
+    def forward(self, x):
+        return x + self.mlp(x)
+
+
 class RQVAE(nn.Module):
     def __init__(self,
                  in_dim=768,

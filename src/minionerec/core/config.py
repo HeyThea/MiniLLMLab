@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 
 from minionerec.data.tasks import TASK_NAMES
+from .device import validate_runtime_request
 
 
 def merge(base, overrides):
@@ -19,7 +20,7 @@ def merge(base, overrides):
     return result
 
 
-def load_config(name="mac_smoke", workspace=None, output_dir=None):
+def load_config(name="mac_smoke", workspace=None, output_dir=None, *, overrides=None):
     path = Path(name).expanduser()
     custom = path.is_file()
     if custom:
@@ -42,6 +43,8 @@ def load_config(name="mac_smoke", workspace=None, output_dir=None):
     raw["workspace"] = str(root)
     if output_dir is not None:
         raw["output_dir"] = str(output_dir)
+    if overrides:
+        raw = merge(raw, overrides)
     validate_config(raw)
     return raw
 
@@ -52,12 +55,7 @@ def resolve_path(config, value):
 
 
 def validate_config(config):
-    if config["device"] not in ("cpu", "mps", "cuda", "auto"):
-        raise ValueError("device must be cpu, mps, cuda or auto")
-    if config["dtype"] not in ("float32", "float16", "bfloat16"):
-        raise ValueError("Unsupported dtype")
-    if config["device"] in ("mps", "cpu") and config["dtype"] != "float32":
-        raise ValueError("The validated CPU/MPS configuration requires float32")
+    validate_runtime_request(config["device"], config["dtype"], config["attention"])
     if config["sid"]["layout"] not in ("all_new", "reuse"):
         raise ValueError("sid.layout must be all_new or reuse")
     if config["sid"]["initialization"] != "normal" or config["sid"]["standard_deviation"] <= 0:

@@ -1,21 +1,16 @@
-import pathlib, sys
-sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # repo root, holds npu_support.py
-import npu_support
 import argparse
 import random
-import torch
-import numpy as np
-from time import time
 import logging
 
-from torch.utils.data import DataLoader
+if __package__:
+    from ._cli import enable_npu, run, training_arguments
+else:
+    from _cli import enable_npu, run, training_arguments
 
-from datasets import EmbDataset
-from models.rqvae import RQVAE
-from trainer import  Trainer
-
-def parse_args():
-    parser = argparse.ArgumentParser(description="Index")
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Train RQ-VAE SID quantizers",
+        epilog="Use fit [options] to train, or encode --help to export a checkpoint.")
 
     parser.add_argument('--lr', type=float, default=1e-3, help='learning rate')
     parser.add_argument('--epochs', type=int, default=5000, help='number of epochs')
@@ -47,12 +42,35 @@ def parse_args():
     parser.add_argument('--layers', type=int, nargs='+', default=[2048,1024,512,256,128,64], help='hidden sizes of every layer')
 
     parser.add_argument('--save_limit', type=int, default=5)
-    parser.add_argument("--ckpt_dir", type=str, default="", help="output directory for model")
+    parser.add_argument("--ckpt_dir", "--output-dir", type=str, default="", help="output directory for model")
 
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
-if __name__ == '__main__':
+def main(argv=None):
+    arguments = training_arguments(argv)
+    if arguments[:1] == ["encode"]:
+        if __package__:
+            from .encode import main as encode
+        else:
+            from encode import main as encode
+        return encode(arguments[1:])
+    args = parse_args(arguments)
+    if min(args.epochs, args.batch_size, args.eval_step, args.save_limit) < 1:
+        raise ValueError("epochs, batch_size, eval_step and save_limit must be positive")
+    enable_npu()
+    import numpy as np
+    import torch
+    from torch.utils.data import DataLoader
+    if __package__:
+        from .datasets import EmbDataset
+        from .models.rqvae import RQVAE
+        from .trainer import Trainer
+    else:
+        from datasets import EmbDataset
+        from models.rqvae import RQVAE
+        from trainer import Trainer
+
     """fix the random seed"""
     seed = 2024
     random.seed(seed)
@@ -62,7 +80,6 @@ if __name__ == '__main__':
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-    args = parse_args()
     print("=================================================")
     print(args)
     print("=================================================")
@@ -94,4 +111,9 @@ if __name__ == '__main__':
 
     print("Best Loss",best_loss)
     print("Best Collision Rate", best_collision_rate)
+    print("Checkpoint directory:", trainer.ckpt_dir)
+    return 0
 
+
+if __name__ == '__main__':
+    raise SystemExit(run(main))

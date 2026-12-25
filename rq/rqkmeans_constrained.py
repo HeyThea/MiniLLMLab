@@ -8,23 +8,20 @@ Uses k-means-constrained to ensure balanced cluster sizes
 
 import os
 import numpy as np
-import polars as pl
 import time
 import argparse
 import json
 from collections import defaultdict
 
-try:
-    from k_means_constrained import KMeansConstrained
-    HAS_CONSTRAINED = True
-except ImportError:
-    HAS_CONSTRAINED = False
-    print("Warning: k-means-constrained not available")
-    print("Install with: pip install k-means-constrained")
+if __package__:
+    from ._cli import run, training_arguments
+else:
+    from _cli import run, training_arguments
 
 
 def balanced_kmeans_level_constrained(X, K, max_iter=100, tol=1e-7, random_state=None, verbose=False):
     """Balanced K-means implemented with k-means-constrained"""
+    from k_means_constrained import KMeansConstrained
     start_time = time.time()
     n, d = X.shape
     X = X.astype(np.float32, copy=False)
@@ -130,6 +127,7 @@ def residual_kmeans_constrained(X, K, L, max_iter=300, tol=1e-4, random_state=No
 
 def deal_with_deduplicate(df):
     """Handle duplicates by appending row index"""
+    import polars as pl
     df_with_index = df.with_row_index()
 
     result_df = df_with_index.with_columns(
@@ -165,26 +163,25 @@ def analyze_codes(codes, title="", verbose=True):
     return
 
 
-def parse_args():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Constrained RQ-KMeans clustering")
     parser.add_argument('--root', type=str, default="./data/Amazon", help="Root directory for data")
     parser.add_argument("--dataset", type=str, required=True, help="Dataset name (e.g., Industrial_and_Scientific)")
+    parser.add_argument("--data_path", "--data-path", help="Override the embedding path under --root")
+    parser.add_argument("--output-dir", help="Export directory; default: --root")
     parser.add_argument("--k", type=int, default=256, help="Number of clusters per level")
     parser.add_argument("--l", type=int, default=4, help="Number of levels")
     parser.add_argument("--max_iter", type=int, default=100, help="Maximum number of iterations")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
     parser.add_argument("--verbose", action="store_true", help="Print detailed information")
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
-if __name__ == "__main__":
-    args = parse_args()
-
-    # Check k-means-constrained availability
-    if not HAS_CONSTRAINED:
-        print("Error: k-means-constrained is required but not installed")
-        print("Install with: pip install k-means-constrained")
-        exit(1)
+def main(argv=None):
+    args = parse_args(training_arguments(argv))
+    if min(args.k, args.l, args.max_iter) < 1:
+        raise ValueError("k, l and max_iter must be positive")
+    import polars as pl
 
     # Load data
     print("=" * 60)
@@ -194,11 +191,10 @@ if __name__ == "__main__":
     t0 = time.time()
     print("root: ", args.root)
     print("dataset: ", args.dataset)
-    data_path = os.path.join(args.root, args.dataset + '.emb-qwen-td.npy')
+    data_path = args.data_path or os.path.join(args.root, args.dataset + '.emb-qwen-td.npy')
 
     if not os.path.exists(data_path):
-        print(f"Error: Data file not found: {data_path}")
-        exit(1)
+        raise FileNotFoundError(f"Data file not found: {data_path}")
 
     embeddings = np.load(data_path).astype(np.float32)
     print(f"Loaded embeddings from: {data_path}")
@@ -219,7 +215,7 @@ if __name__ == "__main__":
     analyze_codes(codes_all.T, title="Code Statistics:", verbose=True)
 
     # Save codebooks
-    output_dir = args.root
+    output_dir = args.output_dir or args.root
     os.makedirs(output_dir, exist_ok=True)
 
     t2 = time.time()
@@ -274,7 +270,7 @@ if __name__ == "__main__":
     )
     duplicates = (codes_str
                   .group_by("codes_str")
-                  .count()
+                  .len(name="count")
                   .filter(pl.col("count") > 1)
                   .sort("count", descending=True))
 
@@ -289,3 +285,8 @@ if __name__ == "__main__":
     print("\n" + "=" * 60)
     print("Training completed successfully!")
     print("=" * 60)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(run(main))

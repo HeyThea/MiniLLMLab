@@ -3,12 +3,13 @@
 import csv
 import random
 from collections import Counter
+from contextlib import nullcontext
 from pathlib import Path
 
 from minionerec.core.artifacts import (digest, object_digest, read_json, read_jsonl,
                                       start_run, write_json, write_jsonl)
 from minionerec.core.config import resolve_path
-from minionerec.core.device import Timer, hardware_info, memory_stats, resolve_device, seed_everything
+from minionerec.core.device import Timer, hardware_info, memory_stats, resolve_runtime, seed_everything
 from minionerec.data.prepare import prepare_data, read_interactions, sample_identity
 from minionerec.data.tasks import encode_prompt, recommendation_prompt
 from minionerec.evaluation.metrics import ranking_metrics
@@ -60,21 +61,41 @@ def generate_batch(model, tokenizer, encoded, catalog, device, top_k=10, num_bea
 
 def evaluate(config, checkpoint=None):
     import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-    from minionerec.training.sft import model_fingerprint
+    from minionerec.core.config import validate_config
+    validate_config(config)
+    runtime = resolve_runtime(config["device"], config["dtype"], config["attention"], purpose="evaluate")
+    device = runtime.torch_device
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
     prepared = prepare_data(config)
     directory, manifest = start_run(config, "evaluate")
+    manifest["runtime"] = runtime.as_dict()
     if (directory / "predictions.jsonl").exists():
         raise FileExistsError("Predictions exist; choose a new output or use compare to recompute metrics")
     checkpoint = str(checkpoint or directory / "final_checkpoint")
-    device = resolve_device(config["device"])
+    write_json(directory / "evaluation_manifest.json", manifest)
+    selection = torch.cuda.device(device) if device.type == "cuda" else nullcontext()
+    try:
+        with selection:
+            return _evaluate(config, checkpoint, runtime, prepared, directory, manifest)
+    except Exception as error:
+        manifest.update(status="failed", error=str(error))
+        write_json(directory / "evaluation_manifest.json", manifest)
+        raise
+
+
+def _evaluate(config, checkpoint, runtime, prepared, directory, manifest):
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from minionerec.training.sft import model_fingerprint
+    device = runtime.torch_device
     seed_everything(config["seed"], config["threads"])
     tokenizer = AutoTokenizer.from_pretrained(checkpoint, local_files_only=config["local_files_only"])
     tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
     model = AutoModelForCausalLM.from_pretrained(
         checkpoint, local_files_only=config["local_files_only"],
-        dtype=getattr(torch, config["dtype"]), attn_implementation=config["attention"])
+        dtype=getattr(torch, runtime.parameter_dtype), attn_implementation=runtime.attention)
     model.to(device).eval()
     catalog = Catalog.load(prepared / "index.json")
     if not set(catalog.tokens) <= tokenizer.get_vocab().keys():
@@ -107,7 +128,7 @@ def evaluate(config, checkpoint=None):
             print(f"Evaluation: {len(records)}/{len(testing)}", flush=True)
     baseline = popularity_records(resolve_path(config, config["data"]["train"]), testing,
                                   evaluation["top_k"])
-    manifest.update(status="complete", hardware=hardware_info(str(device)),
+    manifest.update(status="complete", hardware=hardware_info(runtime=runtime),
                     checkpoint=model_fingerprint(checkpoint),
                     test_identity_sha256=object_digest(identities),
                     catalog_sha256=catalog.fingerprint,

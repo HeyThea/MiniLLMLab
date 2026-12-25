@@ -1,0 +1,40 @@
+name: NVIDIA CUDA runtime acceptance
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  cuda:
+    runs-on: [self-hosted, linux, x64, cuda]
+    timeout-minutes: 30
+    env:
+      CUDA_OUTPUT_DIR: ${{ runner.temp }}/minimaconerec-cuda-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Create isolated environment
+        run: |
+          mkdir -p "$CUDA_OUTPUT_DIR"
+          python -m venv "$CUDA_OUTPUT_DIR/venv"
+          printf '%s\n' "$CUDA_OUTPUT_DIR/venv/bin" >> "$GITHUB_PATH"
+      - name: Install training and test dependencies
+        run: python -m pip install -e ".[train,dev]"
+      - name: Require actual CUDA forward and backward execution
+        run: |
+          minimaconerec doctor --device cuda:0 > "$CUDA_OUTPUT_DIR/hardware.json"
+          cat "$CUDA_OUTPUT_DIR/hardware.json"
+      - name: Run runtime policy and real CUDA acceptance tests
+        run: python -m pytest tests/test_device_runtime.py tests/test_minillmlab.py -rs --junitxml="$CUDA_OUTPUT_DIR/runtime-tests.xml"
+      - name: Upload CUDA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cuda-runtime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.CUDA_OUTPUT_DIR }}/*.json
+            ${{ env.CUDA_OUTPUT_DIR }}/*.xml
+          if-no-files-found: ignore
+          retention-days: 7

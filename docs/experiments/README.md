@@ -17,6 +17,7 @@
 
 | 结果组 | 范围 | 入口 |
 |---|---|---|
+| MiniLLMLab 基础框架 | 组件契约、文本/推荐共用 SFT、CPU/MPS 双任务验收、安装与实验发布 | [报告](framework-20261225/report.md) |
 | 统一实验对比 | 22 条记录、12 次独立训练；明确区分 128 条和完整测试、复用权重与探索性重排 | [报告](unified-20261222/report.md) · [CSV](unified-20261222/comparison.csv) · [JSON](unified-20261222/comparison.json) |
 | 新增 289 行正态初始化 | 相同 seed、数据、步数与 128 条测试的两组配对 | [报告](new289-20261222/report.md) · [CSV](new289-20261222/comparison.csv) · [JSON](new289-20261222/comparison.json) |
 | 完整测试与三 seed | 4,533 条共同测试；历史训练和推理的结果 | [报告](multiseed-20261221/report.md) · [CSV](multiseed-20261221/comparison.csv) · [JSON](multiseed-20261221/comparison.json) |

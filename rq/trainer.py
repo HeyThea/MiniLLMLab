@@ -7,7 +7,10 @@ from torch import optim
 from tqdm import tqdm
 from transformers import get_linear_schedule_with_warmup, get_constant_schedule_with_warmup
 
-from utils import ensure_dir,set_color,get_local_time,delete_file
+if __package__:
+    from .utils import ensure_dir, set_color, get_local_time, delete_file
+else:
+    from utils import ensure_dir, set_color, get_local_time, delete_file
 import os
 
 import heapq
@@ -249,7 +252,6 @@ class Trainer(object):
 
 
         return self.best_loss, self.best_collision_rate
-
 
 
 
