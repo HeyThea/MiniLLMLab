@@ -1,5 +1,13 @@
 name: MiniLLMLab package, CPU and Mac/MPS checks
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_mps:
+        description: Run hardware checks on a registered Apple Silicon MPS runner
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -11,7 +19,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: python -m pip install -e ".[train,dev,faiss,sid]"
+      - name: Download the shared PyTorch CPU wheel and install test dependencies
+        run: |
+          python -m pip download --index-url https://download.pytorch.org/whl/cpu \
+            --no-deps --only-binary=:all: --dest "$RUNNER_TEMP/torch-cpu" "torch>=2.8,<2.9"
+          python -m pip install "$RUNNER_TEMP"/torch-cpu/torch-*.whl -e ".[train,dev,faiss,sid]"
       - run: python -m build --wheel --outdir /tmp/minillmlab-wheel
       - name: Install wheel outside the checkout in a clean environment
         run: |
@@ -29,7 +41,7 @@ jobs:
         run: |
           source /tmp/minillmlab-clean/bin/activate
           wheel=(/tmp/minillmlab-wheel/*.whl)
-          python -m pip install "${wheel[0]}[train]"
+          python -m pip install "$RUNNER_TEMP"/torch-cpu/torch-*.whl "${wheel[0]}[train]"
           python -c 'from minillmlab.recipes import tiny_model; tiny_model("/tmp/rec-base")'
           minillmlab run --recipe rec_sft_local --workspace "$GITHUB_WORKSPACE" \
             --model /tmp/rec-base --device cpu --evaluate-test --output-dir /tmp/rec-wheel
@@ -46,14 +58,19 @@ jobs:
       - run: python -m pytest sid_generation/tests
   mps:
     name: Mac/MPS training and inference
-    # Run repository code on the Mac; fork pull requests use the hosted CPU job.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # Never run fork PRs on a self-hosted machine.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.run_mps) ||
+      (vars.ENABLE_MPS == 'true' &&
+       (github.event_name == 'push' ||
+        (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)))
     runs-on: [self-hosted, macOS, ARM64, mps]
     timeout-minutes: 30
     env:
       PYTORCH_ENABLE_MPS_FALLBACK: "0"
-      MPS_OUTPUT_DIR: ${{ runner.temp }}/minimaconerec-mps-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - name: Set the MPS output directory
+        run: echo "MPS_OUTPUT_DIR=$RUNNER_TEMP/minimaconerec-mps-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -94,7 +111,7 @@ jobs:
       - name: Verify training and prediction artifacts
         run: python .github/scripts/check_mps_results.py "$MPS_OUTPUT_DIR"
       - name: Upload Mac/MPS evidence
-        if: always()
+        if: always() && env.MPS_OUTPUT_DIR != ''
         uses: actions/upload-artifact@v4
         with:
           name: mac-mps-${{ github.run_id }}-${{ github.run_attempt }}

@@ -241,7 +241,14 @@ python -m build --wheel --outdir "$HOME/.cache/minimaconerec/wheels"
 
 Mac/MPS 任务要求实际可用的 MPS 后端，并关闭 `PYTORCH_ENABLE_MPS_FALLBACK`。硬件不可用、训练或解码失败、产物校验失败都会使任务失败。仅设置 macOS 运行机标签不能证明 MPS 可用。
 
-在仓库 [Settings → Actions → Runners](https://github.com/HeyThea/MiniLLMLab/settings/actions/runners) 中选择 **New self-hosted runner → macOS → ARM64**，按页面命令安装，并在注册时增加 `mps` 标签。保持运行机在线；没有匹配的在线运行机时，Mac/MPS 任务会排队，不能视为检查通过。工作流在 push、同仓库 pull request 或手动运行时执行；fork pull request 只执行托管 CPU 检查。
+每次 push、pull request 和手动运行均执行托管 CPU 检查。两个 Python 环境共用从 PyTorch CPU 索引下载的 wheel。修改工作流后可在仓库根目录运行 `actionlint`，自托管标签已在 `.github/actionlint.yaml` 中声明。
+
+要启用 MPS，请在仓库 [Settings → Actions → Runners](https://github.com/HeyThea/MiniLLMLab/settings/actions/runners) 中注册带 `mps` 标签的 macOS ARM64 运行机。确认在线后选择触发方式。
+
+- 单次验收可在 [Actions](https://github.com/HeyThea/MiniLLMLab/actions/workflows/mac-pipeline.yml) 中选择 **Run workflow**，勾选 `run_mps`。手动运行以该选项为准。
+- 自动验收可在 **Settings → Secrets and variables → Actions → Variables** 中将仓库变量 `ENABLE_MPS` 设为 `true`。此后 push 和同仓库 pull request 会运行 MPS，来自 fork 的 pull request 仍只执行托管 CPU 检查。
+
+没有运行机时保持默认设置即可。跳过或排队的任务不代表硬件验收通过。
 
 每次运行创建独立虚拟环境和输出目录，首次下载公开的 `Qwen/Qwen2.5-0.5B` 权重到 Hugging Face 缓存。安装依赖和下载权重需要网络。后续使用 `mac_smoke` 的本地缓存模式，固定 MPS、float32 和 eager attention，依次执行数据准备、训练、评估。`.github/scripts/check_mps_results.py` 核对实际设备、两次参数更新、样本曝光数、有限验证损失、checkpoint 校验和、四条合法预测和重算指标。小规模检查只验证链路，不要求短训练超过热门基线。
 

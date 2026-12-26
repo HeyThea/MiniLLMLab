@@ -6,9 +6,9 @@ jobs:
   cuda:
     runs-on: [self-hosted, linux, x64, cuda]
     timeout-minutes: 30
-    env:
-      CUDA_OUTPUT_DIR: ${{ runner.temp }}/minimaconerec-cuda-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - name: Set the CUDA output directory
+        run: echo "CUDA_OUTPUT_DIR=$RUNNER_TEMP/minimaconerec-cuda-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -29,7 +29,7 @@ jobs:
       - name: Run runtime policy and real CUDA acceptance tests
         run: python -m pytest tests/test_device_runtime.py tests/test_minillmlab.py -rs --junitxml="$CUDA_OUTPUT_DIR/runtime-tests.xml"
       - name: Upload CUDA evidence
-        if: always()
+        if: always() && env.CUDA_OUTPUT_DIR != ''
         uses: actions/upload-artifact@v4
         with:
           name: cuda-runtime-${{ github.run_id }}-${{ github.run_attempt }}
