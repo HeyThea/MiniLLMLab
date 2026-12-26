@@ -1,0 +1,16 @@
+# Exercise the primary recommendation task on the frozen Amazon split.
+extends: mac_baseline
+device: auto
+data:
+  tasks: [history_to_sid]
+  validation_samples: 2
+training:
+  max_steps: 1
+  gradient_accumulation_steps: 2
+  warmup_steps: 0
+adaptation:
+  kind: lora
+  rank: 8
+  alpha: 16
+  dropout: 0.05
+  target_modules: [q_proj, v_proj]

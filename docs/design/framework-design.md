@@ -1,11 +1,11 @@
 # MiniLLMLab 模块化 LLM 学习框架完整设计方案
 
-方案于 2026-12-26 更新，当前实现目标为 v0.2.0。
+方案于 2026-12-26 更新，当前包版本为 v0.2.0，开发目标为 v0.3.0。
 
 真实 Amazon 推荐实验已接入 MiniLLMLab。通用设备、训练、编码与产物管理由框架维护，推荐数据和 SID 算法集中在推荐任务包。旧包转发命令和导入。
 单次实验按 Estimator 接口检查重载一致性，批量标题消融按 ExperimentGroup 调度。具体入口见[框架使用指南](../framework-quickstart.md)和[当前项目结构](../project-structure.md)。
 
-本地组件注册、训练上下文、评估协议和产物管理已有首版实现。组件能力匹配、通用变换状态序列化、LoRA、预算搜索与恢复训练仍在规划中。第 8 节保留早期验收结果，其余目标 API、目录及新 YAML schema 为设计示例。
+本地组件注册、训练上下文、评估协议和产物管理已有首版实现。开发版支持独立模型加载、全参数或 LoRA 适配及统一生成配置。通用能力匹配、变换状态序列化、预算搜索与恢复训练仍在规划中。第 8 节保留早期验收结果，其余目标 API、目录及新 YAML schema 为设计示例。
 
 本文整合框架设计、测试评审和 CPU / Apple MPS / NVIDIA CUDA 的运行要求。文中的新增接口、目录、配置和 CI 矩阵是目标设计，尚未实现或验收的能力不视为现有功能。现有使用方式见 [Mac 运行指南](../mac-running.md)，当前源码边界见 [项目结构](../project-structure.md)。
 
@@ -132,6 +132,31 @@ Track 是组织入口，实际训练逻辑位于共享模块。Recipe 是声明�
 新增 `tasks` 承接目前 `data/tasks.py` 中的推荐专属逻辑；`experiments` 承接运行生命周期，`core` 只保留它依赖的公共协议与轻量工具。模块按有验收依据的实现逐个建立，不一次生成空壳。
 
 CLI/API → 配方和实验 → 抽象协议 → 具体适配器。具体组件可以依赖公共类型与 Runtime；`core` 不能反向依赖推荐任务名称。注册表负责从名称找到组件，而不是通过 `eval` 或任意 YAML Python 对象构造执行代码。
+
+### 2.3 v0.3.0 开发版的模型扩展边界
+
+```text
+ModelSpec → ModelLoader → 基础 causal LM 与 tokenizer
+                              ↓
+                     任务按需扩展词表
+                              ↓
+                   FullFineTuning 或 LoRA
+                              ↓
+               fit_encoded → 保存 → 离线重载
+                              ↓
+                  统一生成 → 任务解码与评分
+```
+
+| 扩展位置 | 已有约定 | 验收入口 |
+|---|---|---|
+| [模型](../../src/minillmlab/models/loader.py) | 配置只存路径或可序列化的构建参数。执行时通过 HF Auto 类加载。自定义架构需在 Python 中显式注册，配置不能指定可执行代码 | [构建、梯度与新进程重载](../../tests/test_models.py) |
+| [参数适配](../../src/minillmlab/adaptation/lora.py) | 先扩词表，再向物理层注入 LoRA。SID 任务提供目标行编号，PEFT 只训练这些行及低秩矩阵。输入输出权重共享时只训练一份 | [冻结范围、参数分组和保存](../../tests/test_adaptation.py) |
+| [推理](../../src/minillmlab/inference/generation.py) | 通用入口处理左补齐、贪心或 beam 生成和缓存能力。推荐包提供合法前缀、候选排序和完整 SID 校验 | [缓存开关和多束解码](../../tests/test_inference.py) |
+| [检查点](../../src/minillmlab/training/checkpoint.py) | 推理格式 v2 递归记录基础模型、词表和适配器文件的校验值。兼容格式 v1，支持无原模型目录的重载 | [两任务组合测试](../../tests/test_model_integration.py) |
+
+**循环模型的职责划分**　[looped_qwen2](../../src/minillmlab/models/looped.py) 只注册一个物理层，按固定的 `num_loops` 在前向中重复调用。训练器无须识别循环。共享权重只统计一次，梯度应等于同初值展开模型对应各层梯度之和。这个模型用于验证扩展性，显式禁用 KV 缓存。框架的交互 Loop 继续表示与工具或环境之间的多步反馈。
+
+**v0.8.0 实验计划**　将权重共享原理放在 Foundations，深度预算放在 Reasoning，延迟、吞吐与内存测量放在 Efficiency。先固定宽度、数据和序列长度，对照两层独立权重、两层重复两次、四层独立权重，分别观察相同参数量和相近执行深度下的效果。后续对接受过可变深度训练的同一检查点，在验证集上比较不同循环次数。记录实际层调用次数，分别汇总各深度的多种子结果。缓存启用前，按循环轮次和层区分缓存位置，并核对逐 Token 输出与 beam 重排。正式推荐评估继续采用完整 SID 的 HR@10 与 NDCG@10。
 
 ## 3. 组件与数据契约
 
@@ -386,7 +411,7 @@ PyTorch 和 MLX 共享数据 schema、模型／适配配置语义、任务协议
 | Decision & RL | Bandit、奖励模型、DPO、GRPO；后续 PPO | 偏好对学习，再增加可验证奖励任务 |
 | Retrieval & Memory | BM25、向量召回、混合检索、重排、RAG | 本地资料问答和引用评估 |
 | Generative Rec-Agent | SID、标题对齐、目录解码、推荐环境和工具 | 当前推荐实验，再扩展交互 |
-| Reasoning & Test-time Compute | 自一致性、Best-of-N、验证器、搜索 | 固定生成预算比较正确率 |
+| Reasoning & Test-time Compute | 自一致性、Best-of-N、验证器、搜索、Looped Transformer | 分别控制生成长度和内部计算深度 |
 
 这些为候选建设内容，不是已有支持清单。每个方法配套 explain、inspect、run：公式与例子、张量及 mask 检查、可复现基线及消融。
 
@@ -398,7 +423,7 @@ PyTorch 和 MLX 共享数据 schema、模型／适配配置语义、任务协议
 
 | Track | 方法与归属组件 | 首个对照实验 | 主要验收产物 | 优先级 |
 |---|---|---|---|---|
-| Foundations & Adaptation | causal LM、SFT、`FullFinetune`、`LoRAAdapter` | 全参数 vs LoRA，固定样本与更新预算 | mask、梯度、可训练参数、验证损失、生成质量 | 首版 |
+| Foundations & Adaptation | causal LM、SFT、`FullFineTuning`、`LoRA` | 全参数 vs LoRA，固定样本与更新预算 | mask、梯度、可训练参数、验证损失、生成质量 | 首版 |
 | Foundations & Adaptation | 普通文本任务、可配置 tokenizer、目标构造 | 同一 SFT 组件用于文本与推荐 | 两个 tiny 配方、相同接口和产物 schema | 首版 |
 | Generative Rec-Agent | SID tokenizer、catalog、标题任务、目录 decoder | 主任务 vs 辅助任务；复用已有两种预算 | HR/NDCG、SID 碰撞、实际曝光、共同样本统计 | 已有基础，首版适配 |
 | Generative Rec-Agent | item retriever、recommendation environment、tool policy | 一次推荐 vs 多步检索／澄清 | 轨迹、任务成功率、奖励和调用预算 | 后续 |
@@ -920,9 +945,10 @@ seeds:
 - [x] 将现有 Runtime 接入 RunContext，保留旧 CLI 和运行元数据。
 - [x] 让 Experiment 通过 Estimator 和 EvaluationProtocol 运行不同任务。
 - [x] 把推荐目录、SID 初始化、解码与排名评估移入推荐任务包。
-- [ ] 将模型加载后端与 SFT 训练策略分离。
+- [x] 将模型加载后端与 SFT 训练策略分离。
 - [x] 增加普通文本 tiny recipe，与推荐配方共用执行和产物管理。
-- [ ] 增加新增词表的 LoRA 参数分组、更新、保存与恢复验收。
+- [x] 在 CPU 验收 LoRA 与新增词表的参数分组、更新、保存和推理重载。
+- [x] 在文本与推荐任务中验证固定深度循环模型和生成缓存策略。
 - [x] 增加推理检查点、重载一致性、失败留痕和原子发布测试。
 - [x] 让标题消融通过 ExperimentGroup 运行，检查配对条件和产物来源。
 - [ ] 增加训练检查点状态、attempt 和精确恢复测试。
@@ -932,5 +958,4 @@ seeds:
 - [ ] 在上述基础通过后，按第 5 节逐项加入第二批 Track 配方。
 
 上述任务按阶段实现。当前已落地组件配置克隆、数据角色与来源隔离、线性 Pipeline、共享 SFT、
-双任务 tiny 配方、真实推荐配方、推理 checkpoint、原子实验发布和批量消融调度。通用能力注册、完整 Pipeline 状态持久化、
-LoRA、恢复训练、BudgetedSearch 等继续保留为未完成项，不注册为可用功能。
+双任务 tiny 配方、真实推荐配方、推理 checkpoint、原子实验发布和批量消融调度。开发版新增模型加载、LoRA 和统一生成入口，详见[模型适配实验](../experiments/adaptation-20261226/report.md)。通用能力注册、完整 Pipeline 状态持久化、恢复训练和 BudgetedSearch 仍待实现。

@@ -25,6 +25,7 @@ from minillmlab.recommendation.catalog import Catalog
 
 from ..evaluation import EvaluationProtocol, exact_match
 from ..core import Component, DatasetBuilder, DatasetView, check_splits
+from ..inference import generation_metadata
 
 
 @dataclass
@@ -98,7 +99,8 @@ class CatalogDecoder(Component):
         catalog = Catalog(estimator.catalog)
         candidates, self.timing_ = decode_histories(
             estimator.model_, estimator.tokenizer_, rows, catalog, estimator.runtime_.torch_device,
-            self.get_params(), estimator.cutoff_len, estimator.data_seed)
+            self.get_params(), estimator.cutoff_len, estimator.data_seed,
+            generation=estimator.generation)
         return [ranked_record({"sample_id": row["sample_id"], "source_id": row["source_id"],
                                "prediction": sids[0]}, sids, catalog)
                 for row, sids in zip(rows, candidates, strict=True)]
@@ -139,6 +141,7 @@ class RecommendationEvaluator(EvaluationProtocol):
             "status": "complete", "stage": "evaluate", "split": data.role,
             "sources": sources, "catalog_sha256": catalog.fingerprint,
             "protocol": evaluation_protocol(decoder.get_params(), estimator.cutoff_len),
+            "generation": generation_metadata(estimator.model_, estimator.generation),
             "prediction_sha256": digest(predicted), "popularity_prediction_sha256": digest(popular),
             "runtime": estimator.runtime_.as_dict(), "timing": decoder.timing_,
             "hardware": hardware_info(runtime=estimator.runtime_),

@@ -1,7 +1,7 @@
 # MiniLLMLab 当前框架使用指南
 
 本页描述已经实现的 API；[设计方案](design/framework-design.md)描述长期目标。
-当前可运行文本和推荐 SFT、独立测试与多 seed 标题消融。LoRA、参数搜索与恢复训练尚未实现。
+当前可运行文本和推荐 SFT、独立测试与多 seed 标题消融。v0.3.0 开发版已支持 LoRA 和固定深度的循环模型验证。参数搜索和恢复训练仍在规划中。
 
 ## 运行与查看结果
 
@@ -23,7 +23,7 @@ minillmlab verify outputs/lab/rec-final
 | 文件 | 可核验内容 |
 |---|---|
 | `experiment.json` | 请求配置、生效 Runtime、环境与源码指纹、各集合身份、实际训练预算、产物哈希 |
-| `training.json` | 验证损失、实际样本曝光、监督位置、训练耗时；推荐任务另含 SID 初始化诊断 |
+| `training.json` | 模型来源与配置指纹、参数分组、实际缓存策略、验证损失、样本曝光与训练耗时。推荐任务另含 SID 初始化诊断 |
 | `validation_predictions.jsonl` | 保存重载后的逐样本预测 |
 | `test_predictions.jsonl` | 仅显式最终测试时生成 |
 | `metrics.json` | 去除目标两端空白后的完全匹配率，分母为对应集合全部样本数；SID 按完整序列比较 |
@@ -62,7 +62,52 @@ print(predictions)
 ```
 
 改用本地预训练权重时，将 `model` 指向 Hugging Face 兼容目录；默认 `local_files_only=True`。
-`SFT` 构造阶段只保存配置，`fit` 才加载权重。它执行全参数微调，使用大模型前自行选择合适训练预算。
+`SFT` 构造阶段只保存配置，`fit` 才加载权重。默认执行全参数微调。
+
+## 模型、适配与生成
+
+现有四个配方都可以用 `--adaptation full` 或 `--adaptation lora` 选择训练方式。以下实验固定种子、数据与预算，只改变训练方式。观察 `training.json` 中的 `parameters`、`validation.eval_loss`、`timing` 和 `memory`。
+
+```bash
+minillmlab run --recipe rec_sft_tiny --device cpu --adaptation full --output-dir outputs/lab/tiny-full
+minillmlab run --recipe rec_sft_tiny --device cpu --adaptation lora --output-dir outputs/lab/tiny-lora
+```
+
+模型参数可传入路径、Hugging Face 标识或 `ModelSpec`。以下示例用本地字节 tokenizer 随机初始化一个 Qwen2 小模型，每个前向过程重复执行同一个物理层三次。修改 `model` 为 `ModelSpec(pretrained=tiny_model())` 即可换回普通小模型。
+
+```python
+from minillmlab import GenerationConfig, LoRA, ModelSpec, SFT
+from minillmlab.recipes import run_recipe, tiny_model
+
+model = ModelSpec(architecture="looped_qwen2", tokenizer=tiny_model(), config={"num_loops": 3})
+run = run_recipe(
+    "rec_sft_tiny", "outputs/lab/looped-lora", model=model, device="cpu",
+    adaptation=LoRA(rank=4, alpha=8, dropout=0.05, target_modules=["q_proj", "v_proj"]),
+    generation=GenerationConfig(use_cache=False),
+)
+restored = SFT.load(run / "checkpoint", device="cpu")
+print(restored.model_.config.num_loops)
+```
+
+- **模型**　从零初始化需同时指定 `architecture`、`tokenizer` 和 `config`。从已有权重加载时可选填 `architecture` 核对类型。自定义 Hugging Face 模型通过 `ModelLoader.register(name, ConfigClass, ModelClass)` 注册，使用该模型的每个进程都要先注册。内置 `looped_qwen2` 会自动注册。
+- **适配**　默认 LoRA 使用秩 8、缩放参数 alpha 16、dropout 0.05，作用于 `q_proj` 和 `v_proj`。目标模块必须存在。推荐任务先扩词表，再训练目录 SID 对应的行。共享权重只保存一组行，独立的输入和输出权重各保存一组。当前支持无偏置线性输出层。
+- **生成**　默认根据模型能力选择 KV 缓存。可用 `--cache` 或 `--no-cache` 覆盖。循环小模型只支持关闭缓存，强制开启会在训练开始前报错。固定循环次数属于模型配置，本轮没有动态停止或跨循环缓存。
+- **重载**　`checkpoint/` 内含完整基础权重和 tokenizer，LoRA 还包含 `adapter/`。使用 `SFT.load` 会检查文件并恢复适配器，直接读取根目录的 HF 权重只会得到基础模型。推理检查点可离线独立使用，仍需保存完整基础权重所需的磁盘空间。支持读取 v0.2.0 的推理检查点。
+
+可直接使用[下一商品推荐 LoRA 小规模配置](../configs/rec_lora_main_smoke.yaml)，或在真实推荐 YAML 顶层声明以下选项。显式传入 `--adaptation` 会用对应策略的默认参数替换 YAML 的适配设置。若希望保留自定义秩等参数，运行时省略该选项。
+
+```yaml
+extends: mac_smoke
+device: cpu
+adaptation:
+  kind: lora
+  rank: 4
+  alpha: 8
+  dropout: 0.05
+  target_modules: [q_proj, v_proj]
+generation:
+  use_cache: true
+```
 
 ## 必须遵守的数据与状态契约
 

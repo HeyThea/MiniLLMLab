@@ -10,6 +10,7 @@ from minillmlab.artifacts import (digest, object_digest, read_json, read_jsonl,
                                       start_run, write_json, write_jsonl)
 from minillmlab.recommendation.config import resolve_path
 from minillmlab.device import Timer, hardware_info, memory_stats, resolve_runtime, seed_everything
+from minillmlab.inference import GenerationConfig, generate_tokens, generation_metadata
 from minillmlab.recommendation.prepare import prepare_data, read_interactions, sample_identity
 from minillmlab.recommendation.prompts import encode_prompt, parse_history, recommendation_prompt
 from minillmlab.recommendation.metrics import ranking_cutoffs, ranking_metrics, ranking_table
@@ -27,29 +28,21 @@ def popularity_records(train_path, testing, top_k):
 
 
 def generate_batch(model, tokenizer, encoded, catalog, device, top_k=10, num_beams=10,
-                   prefix_catalog=None):
-    import torch
+                   prefix_catalog=None, *, generation=None):
     if not encoded or top_k > len(catalog.sids) or num_beams < top_k:
         raise ValueError("Invalid batch or beam/candidate budget")
     allowed, maximum = prefix_catalog or catalog.allowed_prefixes(tokenizer)
     length = max(map(len, encoded))
-    ids = torch.tensor([[tokenizer.pad_token_id] * (length - len(tokens)) + tokens
-                        for tokens in encoded], device=device)
-    masks = torch.tensor([[0] * (length - len(tokens)) + [1] * len(tokens)
-                          for tokens in encoded], device=device)
 
     def constraint(batch_id, tokens):
         return allowed.get(tuple(tokens[length:].tolist()), [tokenizer.eos_token_id])
 
-    with torch.inference_mode():
-        generated = model.generate(input_ids=ids, attention_mask=masks, num_beams=num_beams,
-                                   num_return_sequences=top_k, max_new_tokens=maximum,
-                                   do_sample=False, length_penalty=0.0, early_stopping=True,
-                                   pad_token_id=tokenizer.pad_token_id,
-                                   eos_token_id=tokenizer.eos_token_id,
-                                   prefix_allowed_tokens_fn=constraint, use_cache=True)
-    texts = [text.strip() for text in tokenizer.batch_decode(
-        generated[:, length:], skip_special_tokens=True)]
+    beam_options = {"length_penalty": 0.0, "early_stopping": True} if num_beams > 1 else {}
+    generated = generate_tokens(
+        model, tokenizer, encoded, device, generation=generation, max_new_tokens=maximum,
+        num_beams=num_beams, num_return_sequences=top_k, prefix_allowed_tokens_fn=constraint,
+        **beam_options)
+    texts = [text.strip() for text in tokenizer.batch_decode(generated, skip_special_tokens=True)]
     result = [texts[i * top_k:(i + 1) * top_k] for i in range(len(encoded))]
     for candidates in result:
         if len(candidates) != top_k or len(set(candidates)) != top_k:
@@ -59,7 +52,8 @@ def generate_batch(model, tokenizer, encoded, catalog, device, top_k=10, num_bea
     return result
 
 
-def decode_histories(model, tokenizer, rows, catalog, device, evaluation, cutoff_len, data_seed):
+def decode_histories(model, tokenizer, rows, catalog, device, evaluation, cutoff_len, data_seed,
+                     *, generation=None):
     """Return legal, ranked SID lists in source order, using only histories and sample IDs."""
     if not set(catalog.tokens) <= tokenizer.get_vocab().keys():
         raise ValueError("Checkpoint tokenizer does not contain all catalog SID tokens")
@@ -80,7 +74,8 @@ def decode_histories(model, tokenizer, rows, catalog, device, evaluation, cutoff
             with Timer(device) as batch_time:
                 candidates = generate_batch(model, tokenizer, encoded[offset:offset + batch_size],
                                             catalog, device, evaluation["top_k"],
-                                            evaluation["num_beams"], prefix_catalog)
+                                            evaluation["num_beams"], prefix_catalog,
+                                            generation=generation)
             latencies.append({"batch_samples": len(candidates), "seconds": batch_time.seconds})
             predictions.extend(candidates)
             print(f"Evaluation: {len(predictions)}/{len(rows)}", flush=True)
@@ -127,31 +122,40 @@ def evaluate(config, checkpoint=None):
 
 
 def _evaluate(config, checkpoint, runtime, prepared, directory, manifest):
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
     from minillmlab.artifacts import model_fingerprint
+    from minillmlab.models import ModelLoader
+    from minillmlab.sft import SFT
+
     device = runtime.torch_device
     seed_everything(config["seed"], config["threads"])
-    tokenizer = AutoTokenizer.from_pretrained(checkpoint, local_files_only=config["local_files_only"])
-    tokenizer.pad_token = tokenizer.eos_token
-    tokenizer.padding_side = "left"
-    model = AutoModelForCausalLM.from_pretrained(
-        checkpoint, local_files_only=config["local_files_only"],
-        dtype=getattr(torch, runtime.parameter_dtype), attn_implementation=runtime.attention)
-    model.to(device).eval()
+    if (Path(checkpoint) / "estimator.json").is_file():
+        estimator = SFT.load(checkpoint, device=runtime.device, dtype=runtime.dtype,
+                             attention=runtime.attention)
+        model, tokenizer, generation = estimator.model_, estimator.tokenizer_, estimator.generation
+    else:
+        # Historical MiniOneRec checkpoints contain only Hugging Face files.
+        if (Path(checkpoint) / "adapter").exists():
+            raise ValueError("Adapted checkpoint is missing estimator.json")
+        loader = ModelLoader(checkpoint, local_files_only=config["local_files_only"])
+        model, tokenizer = loader.load(runtime)
+        model.to(device).eval()
+        generation = None
+    if config.get("generation") is not None:
+        generation = GenerationConfig.from_config(config["generation"])
     catalog = Catalog.load(prepared / "index.json")
     testing = read_jsonl(prepared / "testing.jsonl")
     identities = sample_identity(testing)
     evaluation = config["evaluation"]
     candidates, timing = decode_histories(
         model, tokenizer, testing, catalog, device, evaluation,
-        config["data"]["cutoff_len"], config["data_seed"])
+        config["data"]["cutoff_len"], config["data_seed"], generation=generation)
     records = [ranked_record(identity, sids, catalog)
                for identity, sids in zip(identities, candidates, strict=True)]
     baseline = popularity_records(resolve_path(config, config["data"]["train"]), testing,
                                   evaluation["top_k"])
     manifest.update(status="complete", hardware=hardware_info(runtime=runtime),
                     checkpoint=model_fingerprint(checkpoint),
+                    generation=generation_metadata(model, generation),
                     test_identity_sha256=object_digest(identities),
                     catalog_sha256=catalog.fingerprint,
                     protocol=evaluation_protocol(evaluation, config["data"]["cutoff_len"]),

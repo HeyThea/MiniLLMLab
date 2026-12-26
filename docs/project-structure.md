@@ -50,7 +50,10 @@ src/minillmlab/
 ├── core.py, pipeline.py, registry.py   # 组件、数据角色、变换路由和本地注册表
 ├── device.py, context.py               # 设备探针、精度策略和单次运行环境
 ├── encoding.py, tasks.py, sft.py       # 监督编码、文本模板和共享估计器
-├── training/                           # 训练引擎、单设备隔离和实际曝光统计
+├── models/                             # ModelSpec、HF 加载和单层循环验证模型
+├── adaptation/                         # 全参数、LoRA 和指定词表行训练
+├── inference/                          # 文本与受限生成、缓存能力检查
+├── training/                           # 训练引擎、单设备隔离、曝光统计与推理检查点
 ├── artifacts.py, evaluation.py         # 原子发布、文件校验和预测身份检查
 ├── experiment.py, group.py             # 单次实验与批量执行
 ├── cli.py, recipes.py                  # 命令和配方入口

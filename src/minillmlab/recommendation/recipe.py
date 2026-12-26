@@ -14,6 +14,7 @@ def recommendation_pipeline(settings, catalog, *, ranked=True):
     estimator = components.create(
         "sft",
         model=settings["model"], device=settings["device"], dtype=settings["dtype"],
+        adaptation=settings.get("adaptation"), generation=settings.get("generation"),
         attention=settings["attention"], training=settings["training"],
         cutoff_len=settings["data"]["cutoff_len"], seed=settings["seed"],
         data_seed=settings["data_seed"], threads=settings["threads"],

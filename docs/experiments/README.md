@@ -17,6 +17,7 @@
 
 | 结果组 | 范围 | 入口 |
 |---|---|---|
+| v0.3.0 开发验收 | Qwen2.5 全参数与 LoRA、SID 指定行训练、循环小模型及旧检查点重放 | [报告](adaptation-20261226/report.md) · [JSON](adaptation-20261226/results.json) |
 | v0.2.0 推荐配方迁移 | 真实 Amazon 数据、随机小模型、375 次更新、4,533 条测试预测逐条核验 | [报告](rec-migration-20261226/report.md) |
 | MiniLLMLab 基础框架 | 组件契约、文本/推荐共用 SFT、CPU/MPS 双任务验收、安装与实验发布 | [报告](framework-20261225/report.md) |
 | 统一实验对比 | 22 条记录、12 次独立训练；明确区分 128 条和完整测试、复用权重与探索性重排 | [报告](unified-20261222/report.md) · [CSV](unified-20261222/comparison.csv) · [JSON](unified-20261222/comparison.json) |

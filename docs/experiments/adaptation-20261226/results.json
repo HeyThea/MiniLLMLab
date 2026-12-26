@@ -1,0 +1,202 @@
+{
+  "framework_sha256": "7ed81ae1b3e7dbf241890b822086d9458d73908ff33cbe0b3473b2cae2e691ad",
+  "environment": {
+    "minillmlab": "0.2.0",
+    "minimaconerec": null,
+    "torch": "2.2.2",
+    "transformers": "4.57.1",
+    "peft": "0.17.1",
+    "datasets": "4.2.0",
+    "accelerate": "1.10.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "PyYAML": "6.0.5",
+    "psutil": "7.2.2"
+  },
+  "source_model_sha256": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+  "runs": {
+    "v030-qwen-full": {
+      "method": {
+        "kind": "full"
+      },
+      "parameters": {
+        "total": 494534528,
+        "trainable": 494534528,
+        "trainable_fraction": 1.0,
+        "groups": {
+          "lora": 0,
+          "tokens": 0,
+          "other": 494534528
+        }
+      },
+      "training_seconds": 89.19797065400053,
+      "memory": {
+        "unit": "MiB",
+        "sampling": "current allocation at measurement time",
+        "process_rss_mib": 2119.171875
+      },
+      "validation_loss": 9.559316635131836,
+      "ranking": {
+        "validation": {
+          "HR@10": 0.0,
+          "NDCG@10": 0.0,
+          "samples": 8
+        },
+        "test": {
+          "HR@10": 0.25,
+          "NDCG@10": 0.10766913951834826,
+          "samples": 4
+        }
+      },
+      "actual": {
+        "optimizer_updates": 2,
+        "sample_exposures": 4,
+        "sample_exposures_by_task": {
+          "history_to_title": 2,
+          "title_to_sid": 1,
+          "sid_to_title": 1
+        },
+        "input_token_positions": 451,
+        "supervised_token_positions": 111,
+        "supervised_token_positions_by_task": {
+          "history_to_title": 77,
+          "title_to_sid": 5,
+          "sid_to_title": 29
+        },
+        "actual_epochs": 0.16666666666666666,
+        "effective_batch_size": 2,
+        "actual_sid_positive_positions": 3,
+        "actual_sid_positive_positions_by_task": {
+          "history_to_title": 0,
+          "title_to_sid": 3,
+          "sid_to_title": 0
+        },
+        "actual_sid_positive_covered_tokens": 3
+      },
+      "sha256": {
+        "checkpoint/model.safetensors": "5012177d1e101f5d82e9294b338a68804e11bf8ca191dadf7ad230f0b1902a38",
+        "validation_predictions.jsonl": "c360e91e2330ff3c4c8974fde6e092e0c7fac0f4c7345e0d8011d3dac10c3597",
+        "test_predictions.jsonl": "2c884a7b55e8c5a55bdb98e1fb006a733a28258108c888e32a2439f6af0d23b1",
+        "supervision.json": "d918b964068df63e48a2d26df2c960604530eb5464669d070d99538e050435f6",
+        "metrics.json": "650eab3717ebd1d3fbfb7fd78efc8f08fdd8ec536d54bf2fde9b61b39443dd58"
+      }
+    },
+    "v030-qwen-lora": {
+      "method": {
+        "kind": "lora",
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.05,
+        "target_modules": [
+          "q_proj",
+          "v_proj"
+        ]
+      },
+      "parameters": {
+        "total": 495576960,
+        "trainable": 1042432,
+        "trainable_fraction": 0.0021034714769629322,
+        "groups": {
+          "lora": 540672,
+          "tokens": 501760,
+          "other": 0
+        }
+      },
+      "training_seconds": 20.390489359997446,
+      "memory": {
+        "unit": "MiB",
+        "sampling": "current allocation at measurement time",
+        "process_rss_mib": 2270.3828125
+      },
+      "validation_loss": 12.821924209594727,
+      "ranking": {
+        "validation": {
+          "HR@10": 0.0,
+          "NDCG@10": 0.0,
+          "samples": 8
+        },
+        "test": {
+          "HR@10": 0.0,
+          "NDCG@10": 0.0,
+          "samples": 4
+        }
+      },
+      "actual": {
+        "optimizer_updates": 2,
+        "sample_exposures": 4,
+        "sample_exposures_by_task": {
+          "history_to_title": 2,
+          "title_to_sid": 1,
+          "sid_to_title": 1
+        },
+        "input_token_positions": 451,
+        "supervised_token_positions": 111,
+        "supervised_token_positions_by_task": {
+          "history_to_title": 77,
+          "title_to_sid": 5,
+          "sid_to_title": 29
+        },
+        "actual_epochs": 0.16666666666666666,
+        "effective_batch_size": 2,
+        "actual_sid_positive_positions": 3,
+        "actual_sid_positive_positions_by_task": {
+          "history_to_title": 0,
+          "title_to_sid": 3,
+          "sid_to_title": 0
+        },
+        "actual_sid_positive_covered_tokens": 3
+      },
+      "sha256": {
+        "checkpoint/model.safetensors": "cfe71623094a57c1990668316d799856b7067edc0e01a824dd3b259ec314edec",
+        "validation_predictions.jsonl": "373872e81a717f58eef76c496e7cda64c5677e252429d55e8e564aeef9e39ca0",
+        "test_predictions.jsonl": "3d914902f017d08b0bf859849e76c8f84b00c614ef8f662893f96293c71d3e65",
+        "supervision.json": "d918b964068df63e48a2d26df2c960604530eb5464669d070d99538e050435f6",
+        "metrics.json": "7e71066d1fa4926fa14d17645d2e6055d7d5ef106ea53508321d36886f2a6034",
+        "checkpoint/adapter/adapter_model.safetensors": "f2b0b2b176c1ebc8907ed9eee0e449f13e33fb5ea61c591243a4e346510d1a15"
+      }
+    }
+  },
+  "lora_checks": {
+    "base_tensors_unchanged": 290,
+    "sid_rows_changed": 560,
+    "sid_rows": 560,
+    "initial_sid_sha256": "110a3a972c40ae7620719519784e2a00a79d0aa4d99069f52aa06e82cb83a53c",
+    "final_sid_sha256": "4ed320785ec31092eb958bd13878ada22d57c8ff8ff210ccf86f094d6be241d6",
+    "nonzero_lora_B": 48
+  },
+  "main_task_check": {
+    "run": "v030-qwen-lora-main",
+    "framework_sha256": "08898add5eafb99dfe67ee6d5579ad0c18132bf89b7c30d5f85993f2f0b7806a",
+    "config_sha256": "1c34af1812ac89a5c839bc54c99c7fb6fde0f775e6565ce3b82a5926817d156f",
+    "actual": {
+      "optimizer_updates": 1,
+      "sample_exposures": 2,
+      "sample_exposures_by_task": {
+        "history_to_sid": 2
+      },
+      "input_token_positions": 180,
+      "supervised_token_positions": 10,
+      "supervised_token_positions_by_task": {
+        "history_to_sid": 10
+      },
+      "actual_epochs": 0.002,
+      "effective_batch_size": 2,
+      "actual_sid_positive_positions": 6,
+      "actual_sid_positive_positions_by_task": {
+        "history_to_sid": 6
+      },
+      "actual_sid_positive_covered_tokens": 5
+    },
+    "datasets": {
+      "train": 1000,
+      "validation": 2
+    },
+    "validation_loss": 15.020596504211426,
+    "reload_predictions_equal": true,
+    "sha256": {
+      "supervision.json": "a3bd1a0d3867f9aa679f509ae7963b279d9dbec39bbd82f4835ea39208bc5473",
+      "validation_predictions.jsonl": "08251abfdaf45d0e50a39495aeafdeb35e5e909792336983f64430927b93a5ca",
+      "checkpoint/adapter/adapter_model.safetensors": "73c8d6bb7cf1bb559f9289f4634aa67bc18e08230ea3218a6c9fb33a6c064b59"
+    }
+  }
+}

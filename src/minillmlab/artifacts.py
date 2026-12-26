@@ -50,7 +50,7 @@ def object_digest(value):
 
 def environment():
     packages = {}
-    for name in ("minillmlab", "minimaconerec", "torch", "transformers", "datasets", "accelerate",
+    for name in ("minillmlab", "minimaconerec", "torch", "transformers", "peft", "datasets", "accelerate",
                  "numpy", "pandas", "PyYAML", "psutil"):
         try:
             packages[name] = importlib.metadata.version(name)
@@ -91,7 +91,8 @@ def model_fingerprint(reference):
         cached = try_to_load_from_cache(reference, "config.json")
         path = Path(cached).parent if isinstance(cached, str) else None
     return {"reference": str(reference), "resolved_path": str(path) if path else None,
-            "files": {p.name: digest(p) for p in sorted(path.iterdir())
+            "files": {p.relative_to(path).as_posix(): digest(p)
+                      for p in sorted([*path.iterdir(), *path.glob("adapter/*")])
                       if p.is_file() and p.suffix in (".json", ".safetensors", ".model")}
             if path else {}}
 

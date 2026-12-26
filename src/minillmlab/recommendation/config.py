@@ -14,10 +14,19 @@ from .prompts import TASK_NAMES
 def merge(base, overrides):
     result = deepcopy(base)
     for key, value in overrides.items():
-        if isinstance(value, dict) and isinstance(result.get(key), dict):
-            result[key] = merge(result[key], value)
-        else:
+        previous = result.get(key)
+        if not isinstance(value, dict) or not isinstance(previous, dict):
             result[key] = deepcopy(value)
+            continue
+        # Hyperparameters can be inherited within a policy/architecture only.
+        replace = (
+            key == "adaptation" and "kind" in value and previous.get("kind") != value["kind"]
+        ) or (key == "model" and (
+            ("architecture" in value and previous.get("architecture") != value["architecture"])
+            or ("pretrained" in value and "config" in previous)
+            or ("config" in value and previous.get("pretrained") is not None)
+        ))
+        result[key] = deepcopy(value) if replace else merge(previous, value)
     return result
 
 

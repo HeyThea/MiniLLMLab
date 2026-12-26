@@ -24,6 +24,10 @@ def build_parser(prog="minillmlab"):
     run.add_argument("--config", help="Recommendation YAML or bundled configuration name")
     run.add_argument("--workspace", help="Root for recommendation data and relative output paths")
     run.add_argument("--model", help="Model directory or cached Hugging Face model ID")
+    run.add_argument("--adaptation", choices=("full", "lora"),
+                     help="Override the adaptation policy with full tuning or default LoRA")
+    run.add_argument("--cache", action=argparse.BooleanOptionalAction,
+                     help="Enable or disable the generation KV cache (default: model capability)")
     run.add_argument("--device")
     run.add_argument("--dtype", choices=("auto", "float32", "float16", "bfloat16"))
     run.add_argument("--attention", choices=("auto", "eager", "sdpa"))
@@ -54,6 +58,8 @@ def main(argv=None, *, prog="minillmlab"):
             from .recipes import run_recipe
             print(run_recipe(args.recipe, args.output_dir, evaluate_test=args.evaluate_test,
                              config=args.config, workspace=args.workspace, model=args.model,
+                             adaptation=args.adaptation,
+                             generation={"use_cache": args.cache} if args.cache is not None else None,
                              device=args.device, dtype=args.dtype, attention=args.attention,
                              max_steps=args.max_steps, seed=args.seed))
         elif args.command == "verify":

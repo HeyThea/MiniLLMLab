@@ -52,6 +52,8 @@ def train(config):
                         prepared_manifest_sha256=digest(prepared / "manifest.json"),
                         model_seed=config["seed"], data_seed=config["data_seed"],
                         actual=report["actual"], validation=report["validation"],
+                        adaptation=report["adaptation"], parameters=report["parameters"],
+                        generation=report["generation"],
                         timing=report["timing"], memory=report["memory"],
                         checkpoint_selection="last update; no test selection")
         write_json(directory / "training_manifest.json", manifest)

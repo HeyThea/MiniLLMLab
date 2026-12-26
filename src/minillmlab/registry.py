@@ -14,10 +14,20 @@ class ComponentRegistry:
             raise TypeError("Expected a Component class")
         self._components[name] = component
 
-    def create(self, name, **params):
+    def resolve(self, name):
         if name not in self._components:
             raise ValueError(f"Unknown component: {name}")
-        return self._components[name](**params)
+        return self._components[name]
+
+    def create(self, name, **params):
+        return self.resolve(name)(**params)
+
+    def name_of(self, component):
+        """Round-trip a configured component by its registered name, never an import path."""
+        for name, cls in self._components.items():
+            if type(component) is cls:
+                return name
+        raise ValueError(f"Unregistered component: {type(component).__name__}")
 
 
 components = ComponentRegistry()

@@ -3,20 +3,23 @@
 import tempfile
 from pathlib import Path
 
+from .adaptation.config import adaptation_config
 from .artifacts import digest, read_json, resolve_path, write_json
-from .device import resolve_runtime
-from .recommendation.config import load_config
-from .recommendation.catalog import Catalog
 from .core import DatasetView
+from .device import resolve_runtime
 from .experiment import Experiment
-from .recommendation import RecommendationEvaluator
-from .recommendation.recipe import recommendation_pipeline
+from .inference import GenerationConfig
+from .models import ModelLoader
 from .pipeline import Pipeline
+from .recommendation import RecommendationEvaluator
+from .recommendation.catalog import Catalog
+from .recommendation.config import load_config
+from .recommendation.recipe import recommendation_pipeline
 from .registry import components
 
 TRACKS = {
     "foundations": {"name": "Foundations & Adaptation", "recipes": ["text_sft_tiny"],
-                    "planned": ["LoRA", "resumable training"]},
+                    "adaptations": ["full", "lora"], "planned": ["resumable training"]},
     "generative_recommendation": {"name": "Generative Rec-Agent",
                                   "recipes": ["rec_sft_tiny", "rec_sft_local", "rec_sft_baseline"],
                                   "planned": ["recommendation environment", "agent tools"]},
@@ -26,7 +29,7 @@ TRACKS = {
     "retrieval_memory": {"name": "Retrieval & Memory", "recipes": [],
                          "planned": ["BM25", "hybrid retrieval", "RAG"]},
     "reasoning": {"name": "Reasoning & Test-time Compute", "recipes": [],
-                  "planned": ["Best-of-N", "self-consistency", "verifiers"]},
+                  "planned": ["Best-of-N", "self-consistency", "verifiers", "variable-depth looping"]},
 }
 RECIPES = {
     "text_sft_tiny": {"track": "foundations", "schema": "text", "profile": "tiny",
@@ -106,7 +109,8 @@ def recipe_data(name, *, config=None, workspace=None, include_test=False):
 
 
 def recommendation_config(name, *, config=None, workspace=None, output_dir=None, model=None,
-                          device=None, dtype=None, attention=None, max_steps=None, seed=None):
+                          device=None, dtype=None, attention=None, max_steps=None, seed=None,
+                          adaptation=None, generation=None):
     """Keep YAML budgets and data seeds unless the caller explicitly overrides them."""
     overrides = {}
     if config is None and device is None:
@@ -116,23 +120,32 @@ def recommendation_config(name, *, config=None, workspace=None, output_dir=None,
             overrides[key] = value
     if max_steps is not None:
         overrides["training"] = {"max_steps": max_steps}
-    if model is not None:
-        overrides["model"] = str(model)
     settings = load_config(config or RECIPES[name]["config"], workspace, output_dir, overrides=overrides)
-    local = resolve_path(settings, settings["model"])
-    if local.is_dir():
-        settings["model"] = str(local.resolve())
+    # Replacing a model or an adaptation must not inherit fields of a different kind.
+    source = settings["model"] if model is None else model
+    spec = ModelLoader(source).spec.to_dict()
+    for field in ("pretrained", "tokenizer"):
+        if spec[field]:
+            local = resolve_path(settings, spec[field])
+            if local.is_dir():
+                spec[field] = str(local.resolve())
+    settings["model"] = spec["pretrained"] if isinstance(source, (str, Path)) else spec
+    if adaptation is not None:
+        settings["adaptation"] = adaptation_config(adaptation)
+    if generation is not None:
+        settings["generation"] = GenerationConfig.from_config(generation).get_params()
     return settings
 
 
 def build_recipe(name, *, device=None, dtype=None, attention=None, max_steps=None, seed=None,
-                 model=None, config=None, workspace=None):
+                 model=None, config=None, workspace=None, adaptation=None, generation=None):
     if name not in RECIPES:
         raise ValueError(f"Unknown recipe: {name}")
     if "config" in RECIPES[name]:
         settings = recommendation_config(name, config=config, workspace=workspace, model=model,
                                          device=device, dtype=dtype, attention=attention,
-                                         max_steps=max_steps, seed=seed)
+                                         max_steps=max_steps, seed=seed, adaptation=adaptation,
+                                         generation=generation)
         catalog = Catalog.load(resolve_path(settings, settings["data"]["index"]))
         return recommendation_pipeline(settings, catalog)
     if config is not None or workspace is not None:
@@ -145,7 +158,8 @@ def build_recipe(name, *, device=None, dtype=None, attention=None, max_steps=Non
     recommendation = RECIPES[name]["schema"] == "recommendation"
     task = components.create(RECIPES[name]["schema"])
     catalog = {str(i): [f"<item_{i}>"] for i in range(3)} if recommendation else None
-    estimator = components.create("sft", model=str(model or tiny_model(seed=seed)),
+    estimator = components.create("sft", model=tiny_model(seed=seed) if model is None else model,
+                    adaptation=adaptation, generation=generation,
                     device=device, dtype=dtype, attention=attention,
                     training={"max_steps": max_steps}, seed=seed, catalog=catalog)
     return Pipeline([("task", task), ("model", estimator)])

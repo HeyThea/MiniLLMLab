@@ -34,7 +34,7 @@ class SIDAdapter(Component):
         if task in ("history_to_sid", "title_to_sid"):
             return generate_batch(estimator.model_, estimator.tokenizer_, [tokens],
                                   Catalog(self.mapping), estimator.runtime_.torch_device,
-                                  top_k=1, num_beams=1)[0][0]
+                                  top_k=1, num_beams=1, generation=estimator.generation)[0][0]
         return None
 
     def datasets(self, encoded, validation, initialization, context):

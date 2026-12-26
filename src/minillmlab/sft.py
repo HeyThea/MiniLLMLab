@@ -3,12 +3,16 @@
 import math
 from pathlib import Path
 
-from .artifacts import digest, model_fingerprint, read_json, write_json
+from .adaptation import trainable_groups
+from .adaptation.config import adaptation_config, resolve_adaptation
 from .context import RunContext
+from .core import Estimator, check_splits
 from .device import Timer, memory_stats, resolve_runtime, validate_runtime_request
 from .encoding import encode_completion, encode_prompt, encode_text
+from .inference import GenerationConfig, generate_text, generation_metadata
+from .models import ModelLoader, ModelSpec, parameter_stats
 from .registry import components
-from .core import Estimator, check_splits
+from .training.checkpoint import load_parameters, save_checkpoint
 
 DEFAULT_TRAINING = {
     "max_steps": 2, "micro_batch_size": 2, "gradient_accumulation_steps": 1,
@@ -17,14 +21,23 @@ DEFAULT_TRAINING = {
 }
 
 
+def _model_source(value):
+    if isinstance(value, dict):
+        return ModelLoader(value).spec
+    return str(value) if isinstance(value, Path) else value
+
+
 class SFT(Estimator):
     input_schema = "prompt_completion"
 
     def __init__(self, model, device="auto", dtype="float32", attention="eager",
                  training=None, cutoff_len=128, max_new_tokens=8, seed=42, data_seed=42,
                  threads=1, catalog=None, local_files_only=True, decoder=None,
-                 sid_layout="all_new", sid_standard_deviation=0.02):
-        self.model = model
+                 sid_layout="all_new", sid_standard_deviation=0.02,
+                 adaptation=None, generation=None):
+        self.model = _model_source(model)
+        self.adaptation = resolve_adaptation(adaptation)
+        self.generation = GenerationConfig.from_config(generation)
         self.device = device
         self.dtype = dtype
         self.attention = attention
@@ -40,7 +53,14 @@ class SFT(Estimator):
         self.sid_layout = sid_layout
         self.sid_standard_deviation = sid_standard_deviation
 
-    def _adapter(self):
+    def set_params(self, **params):
+        for name, convert in (("model", _model_source), ("adaptation", resolve_adaptation),
+                              ("generation", GenerationConfig.from_config)):
+            if name in params:
+                params[name] = convert(params[name])
+        return super().set_params(**params)
+
+    def _vocabulary(self):
         # Preserve the v0.2 constructor and checkpoint fields at this boundary.
         if self.catalog is None and self.decoder is None:
             return None
@@ -49,6 +69,9 @@ class SFT(Estimator):
 
     def validate(self):
         validate_runtime_request(self.device, self.dtype, self.attention)
+        ModelLoader(self.model, local_files_only=self.local_files_only).validate()
+        adaptation_config(self.adaptation)
+        self.generation.validate()
         parameters = {**DEFAULT_TRAINING, **(self.training or {})}
         if parameters.keys() != DEFAULT_TRAINING.keys():
             raise ValueError("Unknown SFT training parameter")
@@ -66,7 +89,7 @@ class SFT(Estimator):
                 raise ValueError(f"{name} must be finite and positive")
         if type(parameters["warmup_steps"]) is not int or parameters["warmup_steps"] < 0:
             raise ValueError("warmup_steps must be a nonnegative integer")
-        adapter = self._adapter()
+        adapter = self._vocabulary()
         if adapter is not None:
             adapter.validate(self.decoder)
         return parameters
@@ -98,25 +121,24 @@ class SFT(Estimator):
         validation.require("validation", self.input_schema)
         check_splits(train, validation)
         parameters = self.validate()
-        import torch
         from datasets import Dataset
-        from transformers import AutoModelForCausalLM, AutoTokenizer
+
         from .training.engine import fit_encoded
 
         runtime = context.runtime
-        adapter = self._adapter()
+        adapter = self._vocabulary()
+        loader = ModelLoader(self.model, local_files_only=self.local_files_only)
         with context.activate():
             with Timer(runtime.torch_device) as loading:
-                tokenizer = AutoTokenizer.from_pretrained(self.model, local_files_only=self.local_files_only)
-                if tokenizer.eos_token_id is None:
-                    raise ValueError("SFT requires an EOS token")
-                tokenizer.pad_token, tokenizer.padding_side = tokenizer.eos_token, "left"
-                model = AutoModelForCausalLM.from_pretrained(
-                    self.model, local_files_only=self.local_files_only,
-                    dtype=getattr(torch, runtime.parameter_dtype), attn_implementation=runtime.attention)
+                model, tokenizer = loader.load(runtime)
+                generation = generation_metadata(model, self.generation)
                 initialization = adapter.initialize(model, tokenizer) if adapter is not None else {}
                 model.config.use_cache = False
+                model = self.adaptation.apply(
+                    model, token_ids=sorted(initialization.get("sid_token_ids", {}).values()),
+                    gradient_checkpointing=parameters["gradient_checkpointing"])
                 model.to(runtime.torch_device)
+                counts = {**parameter_stats(model), "groups": trainable_groups(model)}
             encoded, valid = self._encode(train, tokenizer), self._encode(validation, tokenizer)
             if adapter is not None:
                 training, validation_set, sid_ids = adapter.datasets(encoded, valid, initialization, context)
@@ -132,7 +154,8 @@ class SFT(Estimator):
         self.report_ = {"actual": actual, "validation": metrics, "timing": timing,
                         "memory": memory_stats(runtime.torch_device),
                         "runtime": runtime.as_dict(), "initialization": initialization,
-                        "model_source": model_fingerprint(self.model),
+                        "model_source": loader.fingerprint(), "parameters": counts,
+                        "adaptation": adaptation_config(self.adaptation), "generation": generation,
                         "train_sha256": train.fingerprint, "validation_sha256": validation.fingerprint}
         return self
 
@@ -140,8 +163,7 @@ class SFT(Estimator):
         if not hasattr(self, "model_"):
             raise ValueError("SFT is not fitted")
         data.require(schema=self.input_schema)
-        import torch
-        adapter = self._adapter()
+        adapter = self._vocabulary()
         result = []
         device = self.runtime_.torch_device
         self.model_.eval()
@@ -153,21 +175,16 @@ class SFT(Estimator):
                 raise ValueError("Generation requires a nonempty prompt")
             prediction = adapter.generate(self, row["task"], tokens) if adapter is not None else None
             if prediction is None:
-                ids = torch.tensor([tokens], device=device)
-                with torch.inference_mode():
-                    generated = self.model_.generate(
-                        input_ids=ids, attention_mask=torch.ones_like(ids), do_sample=False,
-                        max_new_tokens=self.max_new_tokens, use_cache=True,
-                        eos_token_id=self.tokenizer_.eos_token_id,
-                        pad_token_id=self.tokenizer_.pad_token_id)
-                prediction = self.tokenizer_.decode(generated[0, len(tokens):],
-                                                     skip_special_tokens=True).strip()
+                prediction = generate_text(
+                    self.model_, self.tokenizer_, tokens, device,
+                    max_new_tokens=self.max_new_tokens, generation=self.generation)
             result.append({"sample_id": row["sample_id"], "source_id": row["source_id"],
                            "prediction": prediction})
         return result
 
     def runtime_metadata(self):
-        return self.runtime_.as_dict()
+        return {**self.runtime_.as_dict(),
+                "generation": generation_metadata(self.model_, self.generation)}
 
     def load_options(self, *, evaluation=False):
         runtime = self.runtime_
@@ -181,40 +198,27 @@ class SFT(Estimator):
     def save(self, path):
         if not hasattr(self, "model_"):
             raise ValueError("SFT is not fitted")
-        path = Path(path)
-        path.mkdir(parents=True, exist_ok=False)
-        self.model_.save_pretrained(path)
-        self.tokenizer_.save_pretrained(path)
         params = self.get_params(deep=False)
+        if isinstance(self.model, ModelSpec):
+            params["model"] = self.model.to_dict()
+        params["adaptation"] = adaptation_config(self.adaptation)
+        params["generation"] = self.generation.get_params()
         if self.decoder is not None:
             params["decoder"] = self.decoder.get_params()
-        write_json(path / "estimator.json", {
-            "schema_version": 1, "kind": "inference", "params": params,
-            "files": {p.name: digest(p) for p in path.iterdir() if p.is_file()}})
-        return path
+        return save_checkpoint(path, self.model_, self.tokenizer_, self.adaptation, params)
 
     @classmethod
     def load(cls, path, *, device="auto", dtype="float32", attention="eager"):
-        """Load inference weights only; optimizer/resume state is not supported."""
-        path = Path(path)
-        saved = read_json(path / "estimator.json")
-        if saved.get("kind") != "inference" or saved.get("schema_version") != 1:
-            raise ValueError("Unsupported checkpoint schema")
-        for name, checksum in saved["files"].items():
-            if Path(name).name != name or digest(path / name) != checksum:
-                raise ValueError(f"Checkpoint artifact changed: {name}")
-        params = saved["params"]
+        """Load inference weights only, without access to the original model source."""
+        params = load_parameters(path)
         if params.get("decoder") is not None:
             params["decoder"] = components.create("catalog_decoder", **params["decoder"])
         estimator = cls(**{**params, "device": device, "dtype": dtype, "attention": attention})
         estimator.validate()
         runtime = resolve_runtime(device, dtype, attention, purpose="evaluate")
-        import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer
-        estimator.tokenizer_ = AutoTokenizer.from_pretrained(path, local_files_only=True)
-        estimator.tokenizer_.padding_side = "left"
-        estimator.model_ = AutoModelForCausalLM.from_pretrained(
-            path, local_files_only=True, dtype=getattr(torch, runtime.parameter_dtype),
-            attn_implementation=runtime.attention).to(runtime.torch_device).eval()
+        model, estimator.tokenizer_ = ModelLoader(path).load(runtime)
+        model = estimator.adaptation.load(model, Path(path))
+        generation_metadata(model, estimator.generation)
+        estimator.model_ = model.to(runtime.torch_device).eval()
         estimator.runtime_ = runtime
         return estimator

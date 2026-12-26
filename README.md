@@ -4,7 +4,7 @@
 
 **MiniLLMLab is a modular framework for learning how LLMs work through reproducible local experiments.** Hold the data and budget fixed, swap one component, and measure how quality and compute costs change.
 
-**v0.2.0** brings text fine-tuning and Amazon product recommendation into one training and evaluation workflow. **v0.3.0** will focus on comparing LoRA with full fine-tuning.
+**v0.2.0** brings text fine-tuning and Amazon product recommendation into one training and evaluation workflow. **v0.3.0 is in development.** The same recipe can now switch between full fine-tuning and LoRA, or test weight sharing with a tiny looped model.
 
 ## How it works
 
@@ -13,6 +13,7 @@ A learning track groups related recipes. Each recipe specifies the data, task, m
 ```text
 Recipe → Experiment
          ├── Pipeline             Transform inputs, train, and predict
+         │   └── SFT              Combine a model, adaptation policy, and generation settings
          ├── RunContext           Manage device, precision, and seeds
          ├── EvaluationProtocol   Check sample order and compute metrics
          └── ArtifactStore        Save and verify checkpoints, predictions, and metrics
@@ -22,18 +23,18 @@ Recipe → Experiment
 
 ## Roadmap
 
-Versions from v0.3.0 onward are planned. The [design milestones](docs/design/framework-design.md#82-按可验收里程碑推进) prioritize training and experiment management, then new learning tracks and a stable public API.
+Versions from v0.4.0 onward are planned. The [design milestones](docs/design/framework-design.md#82-按可验收里程碑推进) prioritize training and experiment management, then new learning tracks and a stable public API.
 
 | Version | Focus | What to verify |
 |---|---|---|
 | [v0.1.0 · Complete](docs/experiments/framework-20261225/report.md) | Shared supervised fine-tuning (SFT) | Reproduce text and recommendation predictions after checkpoint reload |
 | [**v0.2.0 · Current**](docs/experiments/rec-migration-20261226/report.md) | Amazon recommendation and multi-seed ablations | Reproduce the tiny model’s pre-migration Top-10 rankings on all 4,533 test examples |
-| **v0.3.0 · Next** | LoRA adaptation | Compare quality and cost with full fine-tuning. Verify updates to new item semantic ID (SID) embeddings |
+| [**v0.3.0 · In development**](docs/experiments/adaptation-20261226/report.md) | Model extensions and LoRA | Compare quality and cost with full fine-tuning. Verify updates to new item semantic ID (SID) embeddings |
 | v0.4.0 | Pipeline persistence and training recovery | Restore model, optimizer, and data position. Compare resumed and uninterrupted training |
 | v0.5.0 | Budgeted parameter search | Isolate trials and select parameters using only validation data within a fixed budget |
 | v0.6.0 | Retrieval-augmented generation (RAG) | Measure how retrieval affects answer and citation accuracy with the same generator |
 | v0.7.0 | Preference learning (DPO) | Compare SFT and DPO on preference win rate and independent task quality |
-| v0.8.0 | Generation efficiency and reasoning | Measure prefix cache latency savings and compare Best-of-N with single-pass generation at equal token budgets |
+| v0.8.0 | Generation efficiency and reasoning | Measure prefix caching, compare Best-of-N with a single pass, and study depth versus quality in looped transformers |
 | v0.9.0 | Reinforcement learning and recommendation agents | Verify GRPO policy updates. Compare single-step and multi-step recommendation success and tool costs |
 | **v1.0.0** | Stable release | Stabilize the Python API, CLI, config and artifact formats. Reproduce core recipes on supported devices |
 
@@ -52,7 +53,7 @@ minillmlab run --recipe text_sft_tiny --output-dir outputs/lab/text
 minillmlab verify outputs/lab/text
 ```
 
-Use a fresh output directory for each run. Open `metrics.json` for validation results. Switch to `rec_sft_tiny` to check the recommendation workflow. Both tiny recipes use random weights for debugging.
+Use a fresh output directory for each run. Open `metrics.json` for validation results. Switch to `rec_sft_tiny` to check the recommendation workflow. Add `--adaptation lora` to try LoRA. See [model and generation settings](docs/framework-quickstart.md#模型适配与生成). Both tiny recipes use random weights for debugging.
 
 | Amazon recipe | Data and budget |
 |---|---|
