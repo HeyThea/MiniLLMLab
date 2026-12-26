@@ -1,3 +1,3 @@
-"""MiniMacOneRec's reusable pipeline; legacy import path retained."""
+"""Compatibility namespace for MiniLLMLab."""
 
-__version__ = "0.1.0"
+from minillmlab import __version__ as __version__

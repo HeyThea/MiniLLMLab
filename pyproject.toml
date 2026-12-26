@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "minillmlab"
-version = "0.1.0"
+version = "0.2.0"
 description = "Modular local LLM learning and experiments on CPU, Apple MPS and NVIDIA CUDA."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -31,12 +31,13 @@ sid = [
 
 [project.scripts]
 minillmlab = "minillmlab.cli:main"
-minimaconerec = "minionerec.cli:main"
-minionerec = "minionerec.cli:main"
+minimaconerec = "minillmlab.cli:main"
+minionerec = "minillmlab.cli:main"
 
 [tool.setuptools]
 packages = [
-    "minillmlab",
+    "minillmlab", "minillmlab.training", "minillmlab.recommendation",
+    "minillmlab.recommendation.configs",
     "minimaconerec",
     "minionerec", "minionerec.core", "minionerec.configs",
     "minionerec.data", "minionerec.sid", "minionerec.training",
@@ -45,7 +46,7 @@ packages = [
 package-dir = {"" = "src", "sid_generation" = "sid_generation", "rq" = "rq"}
 
 [tool.setuptools.package-data]
-"minionerec.configs" = ["*.yaml"]
+"minillmlab.recommendation.configs" = ["*.yaml"]
 
 [tool.pytest.ini_options]
 # Keep Torch and FAISS tests in separate processes on macOS.

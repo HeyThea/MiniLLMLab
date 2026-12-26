@@ -88,7 +88,11 @@ def test_model_seeds_do_not_change_frozen_data_seed_and_duplicate_seeds_fail(tmp
 def test_dry_run_creates_no_outputs(tmp_path, capsys):
     assert runner.main(["--dry-run", "--seeds", "42", "--output-root", str(tmp_path)]) == 0
     assert not list(tmp_path.iterdir())
-    assert "exposures=3000" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "exposures=3000" in output
+    assert output.count("minillmlab run --recipe rec_sft_baseline") == 3
+    assert output.count("minillmlab evaluate-test --experiment") == 3
+    assert "-m minionerec" not in output
 
 
 def test_summary_groups_seeds_and_rejects_checkpoint_or_sample_mismatch(tmp_path):
@@ -220,3 +224,32 @@ def test_real_tiny_training_records_only_active_tasks_and_equal_initial_embeddin
         initializations.append(read_json(checkpoint.parent / "sid_diagnostics.json")[
             "sid_embedding_sha256"])
     assert len(set(initializations)) == 1
+
+def test_staged_group_verifies_training_test_and_parent_identity(tmp_path):
+    from minillmlab import Experiment
+    from minillmlab.recipes import run_recipe, tiny_model
+    from minillmlab.recommendation.recipe import evaluate_test
+
+    _, jobs = runner.build_jobs(arguments(tmp_path))
+    job = jobs[0]
+    job.config.update(threads=1, model=str(tiny_model(tmp_path / "tiny")))
+    job.config["training"].update(max_steps=1, gradient_checkpointing=False, warmup_steps=0)
+    job.config["data"].update(validation_samples=2, test_samples=2)
+    runner.write_configs([job])
+    prepare_data(job.config)
+    run_recipe("rec_sft_baseline", job.experiment, config=job.config_path)
+    before = digest(job.experiment / "experiment.json")
+    assert "test" not in Experiment.verify(job.experiment)["datasets"]
+    observed = runner.audit_training([job], "matched_steps")[(job.arm, job.seed)]
+    evaluate_test(job.experiment, job.evaluation)
+    assert digest(job.experiment / "experiment.json") == before
+    rows, evidence, _, _ = runner.evaluation_evidence(job)
+    assert len(rows) == 2 and evidence["checkpoint"] == observed["checkpoint"]
+    test = Experiment.verify(job.evaluation)
+    test["parent_sha256"] = "different"
+    write_json(job.evaluation / "experiment.json", test)
+    with pytest.raises(ValueError, match="match training experiment"):
+        runner.evaluation_evidence(job)
+    (job.experiment / "training.json").write_text("{}")
+    with pytest.raises(ValueError, match="artifact changed"):
+        runner.audit_training([job], "matched_steps")

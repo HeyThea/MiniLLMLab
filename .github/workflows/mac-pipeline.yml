@@ -20,9 +20,24 @@ jobs:
           cd /tmp
           /tmp/minillmlab-clean/bin/minillmlab --help
           /tmp/minillmlab-clean/bin/minillmlab recipes
+          /tmp/minillmlab-clean/bin/minillmlab alignment-ablation --dry-run --workspace "$GITHUB_WORKSPACE"
           /tmp/minillmlab-clean/bin/minimaconerec --help
           /tmp/minillmlab-clean/bin/minionerec --help
           /tmp/minillmlab-clean/bin/python -c 'import sys; from minillmlab import Pipeline, SFT; from minionerec.core.config import load_config; assert load_config("mac_smoke"); assert "torch" not in sys.modules'
+      - name: Run the installed training wheel on Amazon data
+        working-directory: /tmp
+        run: |
+          source /tmp/minillmlab-clean/bin/activate
+          wheel=(/tmp/minillmlab-wheel/*.whl)
+          python -m pip install "${wheel[0]}[train]"
+          python -c 'from minillmlab.recipes import tiny_model; tiny_model("/tmp/rec-base")'
+          minillmlab run --recipe rec_sft_local --workspace "$GITHUB_WORKSPACE" \
+            --model /tmp/rec-base --device cpu --evaluate-test --output-dir /tmp/rec-wheel
+          minillmlab verify /tmp/rec-wheel > /tmp/verified.json
+          minillmlab evaluate-test --experiment /tmp/rec-wheel --output-dir /tmp/rec-retest
+          minillmlab verify /tmp/rec-retest > /tmp/retest-verified.json
+          cmp /tmp/rec-wheel/test_predictions.jsonl /tmp/rec-retest/test_predictions.jsonl
+          minillmlab compare /tmp/rec-wheel /tmp/rec-retest --workspace "$GITHUB_WORKSPACE" --output-dir /tmp/rec-compare
       - run: minillmlab --help
       - run: minimaconerec --help
       - run: minimaconerec doctor --device cpu

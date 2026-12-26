@@ -1,61 +1,67 @@
-"""Unified new framework and compatible recommendation command entry point."""
+"""Single argument parser for MiniLLMLab and its compatibility entry points."""
 
+import argparse
 import json
 import sys
 
+from .recommendation.cli import SID_MODULES as SID_MODULES, add_commands, dispatch
 
-def build_parser():
-    from minionerec.cli import build_parser as legacy_parser
+
+def build_parser(prog="minillmlab"):
     from .recipes import RECIPES
-    parser = legacy_parser(prog="minillmlab")
-    parser.description = "MiniLLMLab: modular local LLM experiments on CPU, MPS and CUDA"
-    # The legacy parser exposes the subparser action for additive commands.
-    commands = parser.command_parsers
+    parser = argparse.ArgumentParser(prog=prog, description="Modular local LLM experiments on CPU, MPS and CUDA")
+    commands = parser.add_subparsers(dest="command", required=True)
+    doctor = commands.add_parser("doctor", help="Check device and installed package versions")
+    doctor.add_argument("--device", default="auto")
+    doctor.add_argument("--dtype", choices=("auto", "float32", "float16", "bfloat16"), default="float32")
+    doctor.add_argument("--attention", choices=("auto", "eager", "sdpa"), default="eager")
+    doctor.add_argument("--purpose", choices=("train", "evaluate"), default="train")
     recipes = commands.add_parser("recipes", help="List implemented recipes and planned tracks")
     recipes.add_argument("--name", choices=tuple(RECIPES))
-    run = commands.add_parser("run", help="Run a bundled offline tiny recipe")
+    run = commands.add_parser("run", help="Run a tiny or real-data experiment")
     run.add_argument("--recipe", required=True, choices=tuple(RECIPES))
     run.add_argument("--output-dir", required=True)
-    run.add_argument("--device", default="auto")
-    run.add_argument("--dtype", default="float32", choices=("auto", "float32", "float16", "bfloat16"))
-    run.add_argument("--attention", default="eager", choices=("auto", "eager", "sdpa"))
-    run.add_argument("--max-steps", type=int, default=2)
-    run.add_argument("--seed", type=int, default=42)
+    run.add_argument("--config", help="Recommendation YAML or bundled configuration name")
+    run.add_argument("--workspace", help="Root for recommendation data and relative output paths")
+    run.add_argument("--model", help="Model directory or cached Hugging Face model ID")
+    run.add_argument("--device")
+    run.add_argument("--dtype", choices=("auto", "float32", "float16", "bfloat16"))
+    run.add_argument("--attention", choices=("auto", "eager", "sdpa"))
+    run.add_argument("--max-steps", type=int)
+    run.add_argument("--seed", type=int)
     run.add_argument("--evaluate-test", action="store_true",
                      help="Explicit final test evaluation after fitting and validation")
     verify = commands.add_parser("verify", help="Verify a completed experiment and all artifact hashes")
     verify.add_argument("directory")
+    add_commands(commands)
     return parser
 
 
-def main(argv=None):
+def main(argv=None, *, prog="minillmlab"):
     argv = sys.argv[1:] if argv is None else argv
-    args = build_parser().parse_args(argv)
+    args = build_parser(prog).parse_args(argv)
     try:
+        if args.command == "doctor":
+            from minillmlab.device import hardware_info
+            print(json.dumps(hardware_info(args.device, args.dtype, args.attention,
+                                           purpose=args.purpose), ensure_ascii=False, indent=2))
+            return 0
         if args.command == "recipes":
             from .recipes import RECIPES, TRACKS
             print(json.dumps(RECIPES[args.name] if args.name else
                              {"tracks": TRACKS, "recipes": RECIPES}, indent=2))
         elif args.command == "run":
-            from .experiment import Experiment
-            from .recipes import build_recipe, recipe_data
-            from minionerec.core.device import resolve_runtime
-            # Check runtime and budget before creating even the synthetic model.
-            if args.max_steps < 1:
-                raise ValueError("--max-steps must be positive")
-            resolve_runtime(args.device, args.dtype, args.attention, purpose="train")
-            pipeline = build_recipe(args.recipe, device=args.device, dtype=args.dtype,
-                                    attention=args.attention, max_steps=args.max_steps, seed=args.seed)
-            train, validation, test = recipe_data(args.recipe)
-            print(Experiment(pipeline, args.output_dir).run(
-                train, validation=validation, final_test=test if args.evaluate_test else None))
+            from .recipes import run_recipe
+            print(run_recipe(args.recipe, args.output_dir, evaluate_test=args.evaluate_test,
+                             config=args.config, workspace=args.workspace, model=args.model,
+                             device=args.device, dtype=args.dtype, attention=args.attention,
+                             max_steps=args.max_steps, seed=args.seed))
         elif args.command == "verify":
             from .experiment import Experiment
             print(json.dumps(Experiment.verify(args.directory), indent=2))
         else:
-            from minionerec.cli import main as legacy_main
-            return legacy_main(argv, prog="minillmlab")
+            return dispatch(args)
         return 0
-    except (ValueError, OSError, ImportError) as error:
-        print(f"minillmlab: {error}", file=sys.stderr)
+    except (ValueError, OSError, ImportError, RuntimeError, KeyError) as error:
+        print(f"{prog}: {error}", file=sys.stderr)
         return 2

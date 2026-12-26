@@ -3,7 +3,7 @@
 import inspect
 from copy import deepcopy
 
-from minionerec.core.artifacts import object_digest
+from minillmlab.artifacts import object_digest
 
 
 class Component:
@@ -75,6 +75,26 @@ class Transformer(Component):
 
 class Estimator(Component):
     input_schema = None
+
+    def validate(self):
+        """Validate configuration before an experiment claims its output."""
+
+    def save(self, path):
+        raise NotImplementedError
+
+    @classmethod
+    def load(cls, path, **options):
+        raise NotImplementedError
+
+    def load_options(self, *, evaluation=False):
+        """Distinguish a lossless reload from an optional inference precision change."""
+        return {}
+
+    def release(self):
+        """Free any large fitted resources before loading another copy."""
+
+    def runtime_metadata(self):
+        return {}
 
     def fit(self, train, *, validation, directory):
         raise NotImplementedError

@@ -1,3 +1,3 @@
 """MiniMacOneRec's public module entry point."""
 
-from minionerec import __version__
+from minillmlab import __version__ as __version__

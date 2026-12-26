@@ -1,3 +1,3 @@
-from minionerec.cli import main
+from minillmlab.cli import main
 
-raise SystemExit(main())
+raise SystemExit(main(prog="minimaconerec"))

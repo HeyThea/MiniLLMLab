@@ -5,10 +5,10 @@ import json
 import math
 from pathlib import Path
 
-from minionerec.core.artifacts import digest, read_json, write_json
-from minionerec.core.config import load_config
-from minionerec.evaluation.metrics import ranking_metrics
-from minionerec.evaluation.runner import load_verified_predictions
+from minillmlab.artifacts import digest, read_json, write_json
+from minillmlab.recommendation.config import load_config
+from minillmlab.recommendation.metrics import ranking_metrics
+from minillmlab.recommendation.evaluation import load_verified_predictions
 
 
 def verify(directory):

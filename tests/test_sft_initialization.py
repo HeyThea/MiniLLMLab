@@ -18,11 +18,13 @@ from sft import initialize_sid_embeddings
 class Tokenizer:
     def __init__(self, size=14):
         self.vocab = {f"base_{i}": i for i in range(size)}
+        self.vocab_reads = 0
 
     def __len__(self):
         return len(self.vocab)
 
     def get_vocab(self):
+        self.vocab_reads += 1
         return self.vocab
 
     def convert_tokens_to_ids(self, token):
@@ -84,6 +86,7 @@ def test_sid_rows_keep_first_native_draw_and_random_state(
     else:
         layout = "reuse" if entry_point == "cli_reuse" else "all_new"
         audit = extend_sid(qwen, tokenizer, Catalog({"0": tokens}), layout)
+        assert tokenizer.vocab_reads == 1
         assert audit["new_embedding_rows"] == (558 if layout == "reuse" else 560)
         assert audit["reused_embedding_rows"] == (2 if layout == "reuse" else 0)
     inputs, outputs = qwen.get_input_embeddings().weight, qwen.get_output_embeddings().weight
