@@ -23,7 +23,7 @@ NDCG@10 = 全部样本贡献之和 ÷ 全部测试样本数
 
 例如，128 条样本中只有一条命中且排第 6，HR@10 为 `1/128=0.78125%`，NDCG@10 为 `1/log2(7)/128≈0.002783`。分母始终包含未命中的样本。
 
-[metrics.py](../../src/minionerec/evaluation/metrics.py) 独立重算指标；[runner.py](../../src/minionerec/evaluation/runner.py) 核对预测、样本与协议；[compare.py](../../src/minionerec/evaluation/compare.py) 负责对比和历史消融。
+[metrics.py](../../src/minillmlab/recommendation/metrics.py) 独立重算指标；[evaluation.py](../../src/minillmlab/recommendation/evaluation.py) 核对预测、样本与协议；[compare.py](../../src/minillmlab/recommendation/compare.py) 负责对比和历史消融。
 
 对比前需要核对相同的样本身份与顺序、历史、目标、SID 目录、提示词、候选数和过滤规则。热门基线统计原始训练集的目标频次，为所有共同测试样本提供相同的热门 Top10。
 

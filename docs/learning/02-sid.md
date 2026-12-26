@@ -19,7 +19,7 @@ Qwen2.5-0.5B 的原 tokenizer 长度为 151,665，模型 embedding 已有 151,93
 | `reuse` | 0 | 560 | 271 | 289 | 152,225 |
 | `all_new` | 271 | 560 | 0 | 560 | 152,496 |
 
-`all_new` 先把 tokenizer 补到原模型行数，再追加 SID。`reuse` 将部分 SID 分配到模型已有行。实现见 [initialization.py](../../src/minionerec/sid/initialization.py)。
+`all_new` 先把 tokenizer 补到原模型行数，再追加 SID。`reuse` 将部分 SID 分配到模型已有行。实现见 [initialization.py](../../src/minillmlab/recommendation/initialization.py)。
 
 当前实现使用 `mean_resizing=False`，让实际新建行按模型原生初始化方式生成，并使用配置中的标准差，默认 0.02。旧行在扩容时保持不变；全参数训练期间这些行仍会更新。编号布局、初始化分布、训练时是否冻结是三个独立问题。
 
@@ -90,7 +90,7 @@ python -m pytest tests/test_mac.py \
   -k "sid_layout or labels_preserve_target or fractional_sid_loss"
 ```
 
-默认正式配置为 [mac_baseline](../../src/minionerec/configs/mac_baseline.yaml)，使用 `all_new` 和独立正态。重跑默认配置不会自动生成历史均值对照；若设计新对照，应明确固定编号、数据、步数和独立输出目录。
+默认正式配置为 [mac_baseline](../../src/minillmlab/recommendation/configs/mac_baseline.yaml)，使用 `all_new` 和独立正态。重跑默认配置不会自动生成历史均值对照；若设计新对照，应明确固定编号、数据、步数和独立输出目录。
 
 来源：[统一实验对比](../experiments/unified-20261222/report.md) · [新增 289 行配对](../experiments/new289-20261222/report.md) · [结构化配对结果](../experiments/new289-20261222/comparison.json) · [冻结样本说明](../../data/baselines/Industrial_and_Scientific_1000_seed42/README.md)。
 

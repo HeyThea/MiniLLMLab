@@ -2,7 +2,7 @@
 
 项目按三层组织：源码负责可运行的实现，学习文档解释核心问题，实验目录保存可复核的结果。读者从 [README](../README.md) 进入 [学习总览](learning/README.md)，再按需要查看实验依据和源码。
 
-发行包和推荐 CLI 为 `minillmlab`，通用框架位于 `src/minillmlab/`。`src/minimaconerec/` 保留旧模块入口，推荐链路与共用 Runtime/SFT 引擎位于 `src/minionerec/`。个人修改与上游来源见 [个人修改说明](my-changes.md)和[致谢](../ACKNOWLEDGEMENTS.md)。
+发行包和推荐 CLI 为 `minillmlab`，通用框架与推荐实验均位于 `src/minillmlab/`。旧包仅转发命令和导入。个人修改与上游来源见 [个人修改说明](my-changes.md)和[致谢](../ACKNOWLEDGEMENTS.md)。
 
 ## 目录与阅读职责
 
@@ -12,7 +12,7 @@ MiniLLMLab/
 ├── src/
 │   ├── minillmlab/          # 组件、数据角色、Pipeline、任务、SFT、Experiment、recipes
 │   ├── minimaconerec/       # 旧模块入口
-│   └── minionerec/          # 推荐实现及共用 Runtime/SFT 引擎
+│   └── minionerec/          # 旧命令与模块导入兼容层
 ├── configs/                 # 基线、最小验收与对齐实验配置
 ├── scripts/                 # 批量实验与结果汇总
 ├── tests/                   # 应用与实验合同验证
@@ -41,29 +41,36 @@ MiniLLMLab/
 
 ## 模块边界
 
-新框架的 `core.py` 定义组件与数据契约，`pipeline.py` 负责训练/验证路由，
-`tasks.py` 转换任务，`sft.py` 管理通用模型，`experiment.py` 负责产物生命周期，
-`recipes.py` 注册已实现配方与后续 Track。使用示例见[框架指南](framework-quickstart.md)。
-新旧 SFT 共用 `minionerec/training/engine.py`，保留原来的加权损失与实际曝光统计。
+从 [CLI](../src/minillmlab/cli.py) 或 [Python 配方](../src/minillmlab/recipes.py) 进入实验。
+[Experiment](../src/minillmlab/experiment.py) 调用估计器的保存和重载接口，并在发布前核对验证预测。
+[ExperimentGroup](../src/minillmlab/group.py) 固定计划、隔离进程并保存各阶段日志。标题消融的样本与预算由[推荐实验模块](../src/minillmlab/recommendation/alignment.py)核对。
 
-```text
-src/minionerec/
-├── cli.py
-├── configs/
-├── core/          # 配置、设备、随机种子、计时、产物清单
-├── data/          # 输入验证、固定抽样、共享提示词、监督标签
-├── sid/           # SID 目录、编号、初始化与生成器适配
-├── training/      # SFT 和实际训练计数
-└── evaluation/    # 解码、指标、基线、配对对比、历史消融
+```
+src/minillmlab/
+├── core.py, pipeline.py, registry.py   # 组件、数据角色、变换路由和本地注册表
+├── device.py, context.py               # 设备探针、精度策略和单次运行环境
+├── encoding.py, tasks.py, sft.py       # 监督编码、文本模板和共享估计器
+├── training/                           # 训练引擎、单设备隔离和实际曝光统计
+├── artifacts.py, evaluation.py         # 原子发布、文件校验和预测身份检查
+├── experiment.py, group.py             # 单次实验与批量执行
+├── cli.py, recipes.py                  # 命令和配方入口
+└── recommendation/
+    ├── configs/, config.py             # 内置 YAML 和推荐配置校验
+    ├── prepare.py, prompts.py, task.py # 样本选择、提示和任务变换
+    ├── catalog.py, initialization.py, modeling.py  # SID 编号、初始化和监督
+    ├── adapters.py, recipe.py          # 构造器、解码器、评估器和独立测试
+    ├── evaluation.py, metrics.py, compare.py  # 生成、指标和同协议比较
+    ├── alignment.py                    # 多 seed 消融计划、预算审计和配对汇总
+    └── cli.py, training.py             # 分阶段命令与旧产物格式
 ```
 
-CLI 负责调度流程；`core` 负责通用运行能力，其配置校验复用 `data/tasks.py` 中的任务名称。数据、训练和评估共同读取同一份 SID 目录。指标重算不加载模型，SID 算法调用使用独立进程。
+推荐与文本共用训练引擎。旧包的模块别名指向同一个实现，已有检查点仍可按原格式读取。使用示例见[框架指南](framework-quickstart.md#真实推荐实验)。
 
 | 核心问题 | 核心实现 | 验证入口 |
 |---|---|---|
-| [模型如何根据用户历史预测下一商品？](learning/01-pipeline.md) | [任务与编码](../src/minionerec/data/tasks.py)、[SFT](../src/minionerec/training/sft.py) | [应用测试](../tests/test_mac.py)、[实施验收](experiments/acceptance-20261222/report.md) |
-| [为什么 loss 下降，推荐仍可能零命中？](learning/02-sid.md) | [编号与初始化](../src/minionerec/sid/initialization.py)、[固定数据准备](../src/minionerec/data/prepare.py) | [初始化测试](../tests/test_sft_initialization.py)、[初始化实验](experiments/new289-20261222/report.md) |
-| [模型是否超过热门推荐，历史是否影响预测？](learning/03-evaluation.md) | [解码与预测核验](../src/minionerec/evaluation/runner.py)、[指标](../src/minionerec/evaluation/metrics.py) | [完整测试](experiments/unified-20261222/report.md)、[历史消融](experiments/acceptance-20261222/history-ablation/report.md) |
+| [模型如何根据用户历史预测下一商品？](learning/01-pipeline.md) | [任务与编码](../src/minillmlab/recommendation/prompts.py)、[SFT](../src/minillmlab/sft.py) | [应用测试](../tests/test_mac.py)、[实施验收](experiments/acceptance-20261222/report.md) |
+| [为什么 loss 下降，推荐仍可能零命中？](learning/02-sid.md) | [编号与初始化](../src/minillmlab/recommendation/initialization.py)、[固定数据准备](../src/minillmlab/recommendation/prepare.py) | [初始化测试](../tests/test_sft_initialization.py)、[初始化实验](experiments/new289-20261222/report.md) |
+| [模型是否超过热门推荐，历史是否影响预测？](learning/03-evaluation.md) | [解码与预测核验](../src/minillmlab/recommendation/evaluation.py)、[指标](../src/minillmlab/recommendation/metrics.py) | [完整测试](experiments/unified-20261222/report.md)、[历史消融](experiments/acceptance-20261222/history-ablation/report.md) |
 | [标题辅助监督能否改善下一商品推荐？](learning/04-title-alignment.md) | [三组配置](../configs/alignment_a_main.yaml)、[批量脚本](../scripts/run_alignment_ablation.py) | [对齐实验测试](../tests/test_alignment_ablation.py)、[正式报告](experiments/alignment-20261224/report.md) |
 
 ## 学习章节与实验归档

@@ -1,8 +1,11 @@
 # MiniLLMLab 模块化 LLM 学习框架完整设计方案
 
-方案版本：1.1。更新日期：2026-12-25。定位：个人学习与可复现实验框架。
+方案于 2026-12-26 更新，当前实现目标为 v0.2.0。
 
-状态：完整目标设计；首版 Runtime、Component/DatasetView/Pipeline、共享 SFT、双任务 tiny 配方和原子 Experiment 已有实现。M1/M2 部分落地，通用 Registry/RunContext、LoRA、Search 和恢复训练尚未完成。当前可运行 API 以[框架使用指南](../framework-quickstart.md)为准；本文中其它目标 API、目录和新 YAML schema 仍是设计示例。
+真实 Amazon 推荐实验已接入 MiniLLMLab。通用设备、训练、编码与产物管理由框架维护，推荐数据和 SID 算法集中在推荐任务包。旧包转发命令和导入。
+单次实验按 Estimator 接口检查重载一致性，批量标题消融按 ExperimentGroup 调度。具体入口见[框架使用指南](../framework-quickstart.md)和[当前项目结构](../project-structure.md)。
+
+本地组件注册、训练上下文、评估协议和产物管理已有首版实现。组件能力匹配、通用变换状态序列化、LoRA、预算搜索与恢复训练仍在规划中。第 8 节保留早期验收结果，其余目标 API、目录及新 YAML schema 为设计示例。
 
 本文整合框架设计、测试评审和 CPU / Apple MPS / NVIDIA CUDA 的运行要求。文中的新增接口、目录、配置和 CI 矩阵是目标设计，尚未实现或验收的能力不视为现有功能。现有使用方式见 [Mac 运行指南](../mac-running.md)，当前源码边界见 [项目结构](../project-structure.md)。
 
@@ -659,13 +662,13 @@ CPU mock 只验证路由与错误处理，不能代替 GPU 数值或性能验收
 
 ## 8. 当前实现与迁移
 
-以下是 2026-12-25 的实现进展。设备策略和 CPU/MPS 小模型链路已在本机执行；CUDA 仅完成实现和模拟策略检查，真机验收待执行：
+下表记录 2026-12-25 的实现进展，链接已更新到迁移后的文件。设备策略和 CPU/MPS 小模型链路已在本机执行；CUDA 仅完成实现和模拟策略检查，真机验收待执行：
 
 | 当前事实 | 证据 | 与目标差距 |
 |---|---|---|
-| 已统一 cpu / mps / cuda:N / auto 解析；auto 按 CUDA → MPS → CPU 执行兼容性探针并记录回退原因 | [device.py](../../src/minionerec/core/device.py) | 尚未扩展为通用组件能力注册表；模型专属算子仍由加载与运行阶段检查 |
-| CPU/MPS 使用 float32；CUDA 检查原生 BF16，训练使用 FP32 参数与 AMP；显式绑定单设备并隔离每轮 Accelerate 状态 | [runtime.py](../../src/minionerec/training/runtime.py)、[sft.py](../../src/minionerec/training/sft.py) | CUDA 混合精度与多 GPU 可见环境下的指定单卡仍待真机验收 |
-| 配置、训练和评估内含推荐专属逻辑 | [config.py](../../src/minionerec/core/config.py)、[runner.py](../../src/minionerec/evaluation/runner.py) | 提取 Task、数据编码、解码、训练和 Runtime 边界 |
+| 已统一 cpu / mps / cuda:N / auto 解析；auto 按 CUDA → MPS → CPU 执行兼容性探针并记录回退原因 | [device.py](../../src/minillmlab/device.py) | 尚未扩展为通用组件能力注册表；模型专属算子仍由加载与运行阶段检查 |
+| CPU/MPS 使用 float32；CUDA 检查原生 BF16，训练使用 FP32 参数与 AMP；显式绑定单设备并隔离每轮 Accelerate 状态 | [runtime.py](../../src/minillmlab/training/runtime.py)、[sft.py](../../src/minillmlab/sft.py) | CUDA 混合精度与多 GPU 可见环境下的指定单卡仍待真机验收 |
+| 配置、训练和评估内含推荐专属逻辑 | [config.py](../../src/minillmlab/recommendation/config.py)、[evaluation.py](../../src/minillmlab/recommendation/evaluation.py) | 提取 Task、数据编码、解码、训练和 Runtime 边界 |
 | 已有 CPU、MPS CI 与手动 CUDA 验收入口，MPS 包含真实模型 smoke | [CPU/MPS CI](../../.github/workflows/mac-pipeline.yml)、[CUDA CI](../../.github/workflows/cuda-runtime.yml) | CUDA 需要自托管 NVIDIA runner；配置存在不等于硬件验收 |
 | CI 构建 wheel，测试主体使用 editable；本地已检查基础 wheel 的干净安装 | [CI](../../.github/workflows/mac-pipeline.yml)、[包定义](../../pyproject.toml) | 将基础包和训练 extra 的干净安装都纳入 CI |
 | 已有 SID、mask、梯度、样本核验、初始化及设备切换／小模型重载解码测试 | [应用测试](../../tests/test_mac.py)、[设备测试](../../tests/test_device_runtime.py) | 增加通用契约、搜索隔离、恢复与普通文本任务测试 |
@@ -677,7 +680,7 @@ CPU mock 只验证路由与错误处理，不能代替 GPU 数值或性能验收
 3. 引入 LoRA、Pipeline、预算搜索与公共验收入口，核验新增 SID 参数训练及数据/状态隔离。
 4. 增加可选 MLX、效率配方、偏好学习和交互环境；各组件随实现补测试和支持矩阵。
 
-新框架模块使用 minillmlab 命名，旧 minionerec 实现与 minimaconerec 入口保持兼容，训练引擎被新旧两条路径共用。中英文 README 保持对应，历史实验结果继续保留原硬件、数据及数值口径。
+推荐与文本均调用 minillmlab 的共享 SFT。两个旧包保留模块和命令兼容。中英文 README 保持对应，历史实验结果继续保留原硬件、数据及数值口径。
 
 ### 8.1 已有验证与仍缺的证据
 
@@ -692,9 +695,11 @@ CPU mock 只验证路由与错误处理，不能代替 GPU 数值或性能验收
 | 基础 wheel | 构建、全新 venv 安装、仓库外 CLI 和包资源检查通过 | 未在该干净环境安装训练 extra；不等于三后端的干净训练安装验收 |
 | CUDA | 编号、能力、路由及精度策略的模拟测试通过 | FP32/FP16/BF16 和第二张 GPU 的真实执行待验收 |
 
-现有 Runtime 是可复用起点，但还不是这里定义的通用 RunContext、能力注册表、Pipeline 和 Search。现有 SFT 支持保存最终模型，不代表已经实现 optimizer/RNG/迭代器的精确恢复。
+本轮 RunContext 管理设备、运行目录、线程、模型 seed 和数据 seed。事件、取消信号与通用预算计数器尚待扩展。SFT 检查点支持推理，暂未保存 optimizer、RNG 和迭代器状态。
 
 ### 8.2 按可验收里程碑推进
+
+版本顺序见 [v0.1.0 至 v1.0.0 迭代路线](../../README.zh-CN.md#迭代路线)。v0.1.0 和 v0.2.0 落地了 M1、M2 的核心流程。后续计划将 M3 拆为 LoRA（v0.3.0）、断点续训（v0.4.0）和预算搜索（v0.5.0）。v0.6.0 至 v0.9.0 用 M4、M5 的代表性实验检验框架能否复用。v1.0.0 以公共接口、配置和产物格式稳定、核心配方可复现为验收目标。M0 的硬件验证贯穿各版本。
 
 | 阶段 | 实施范围 | 可交付物 | 进入下一阶段的条件 |
 |---|---|---|---|
@@ -707,21 +712,18 @@ CPU mock 只验证路由与错误处理，不能代替 GPU 数值或性能验收
 
 **M1–M3 是首个模块化框架版本的主线。** 不把所有 Track 全部填满作为首版完成条件。发布可以先声明 CPU/MPS 档，CUDA 档等待真机；不能把该顺序解释为放弃 CUDA 目标。
 
-### 8.3 现有源码如何迁移
+### 8.3 v0.2.0 的迁移边界
 
-| 现有位置 | 目标分解 | 必须保留的合同 |
+| 能力 | 当前实现 | 验收方式 |
 |---|---|---|
-| `core/config.py` | 通用 schema／参数展开＋推荐配方校验器 | 旧平铺 YAML 可读取，覆盖优先级和路径解析不变 |
-| `core/device.py`、`training/runtime.py` | torch Runtime 适配及能力探针 | auto 优先级、显式设备失败、CUDA AMP 与单设备选择 |
-| `data/prepare.py`、`data/tasks.py` | DatasetBuilder、TaskEncoder、SplitManifest | 固定样本 ID／顺序、共享 prompt、监督 mask、数据 seed |
-| `sid/catalog.py`、`sid/initialization.py` | RecTask 的 catalog／decoder 依赖与 vocabulary adapter | SID 编号、初始化随机数、原始 embedding 行、碰撞口径 |
-| `training/sft.py` | 通用 SFTRunner＋任务 batch adapter＋曝光计数回调 | 实际更新与曝光、历史 loss 归一化、最终 checkpoint 选择 |
-| `evaluation/runner.py` | Generator、CatalogDecoder、RecommendationEvaluator | 完整 SID、候选过滤、共同样本与预测校验 |
-| `evaluation/compare.py` | 通用协议比较＋任务指标适配 | 样本／目标／目录／协议不符时拒绝 |
-| `core/artifacts.py` | ArtifactStore＋LegacyArtifactReader | 旧指纹与文件仍可校验；新发布合同独立版本化 |
-| `scripts/run_alignment_ablation.py` | RecipeGroup／受控实验执行器 | 三组任务、两种预算、多seed和历史复用标记 |
+| 旧包兼容 | minionerec 只保留别名和命令入口，内置 YAML 随推荐任务包安装 | 禁用两个旧包仍可构造配方和解析命令，旧导入指向同一模块 |
+| 组件组合 | ComponentRegistry 按本地注册名构造任务、估计器与解码器 | 拒绝重复名称、未知名称和未经注册的导入路径 |
+| 单次执行 | RunContext 统一设备、精度、种子和训练隔离，ArtifactStore 管理暂存、失败与校验 | 设备路由、失败留痕和文件篡改测试 |
+| 模型与评估 | Experiment 调用 Estimator 的保存重载接口，EvaluationProtocol 处理指标 | 数值估计器独立测试、文本与推荐重载一致性检查 |
+| 推荐实验 | 推荐任务包维护冻结样本、SID 初始化、约束解码与基线 | 逐样本来源、监督指纹、预测顺序及完整候选校验 |
+| 多 seed 消融 | ExperimentGroup 调度分阶段子进程并检查计划，评估结果引用训练清单指纹 | 固定任务记录、预算、同 seed 初始权重和评估协议，兼容旧结果汇总 |
 
-先在现有实现外围建立协议适配器，使用固定数据和最小运行比较新旧路径，再逐步提取内部逻辑。每一步只保留一份算法实现，通过转发维持 `minionerec` 导入兼容；避免新旧两个包长期维护平行训练器。
+实现与测试见[项目结构](../project-structure.md)、[框架契约测试](../../tests/test_architecture.py)和[标题消融测试](../../tests/test_alignment_ablation.py)。
 
 发布前完成三类回归：历史产物可重新核验；同一固定输入的数据编码／监督位置保持一致；同后端、同依赖的小模型结果满足预先规定的一致性标准。训练数值如果因明确修复而变化，发布新协议和对照证据，不伪装为纯目录重构。
 
@@ -911,19 +913,24 @@ seeds:
 
 ### 11.2 下一轮实现检查单
 
-- [ ] 建立 ComponentSpec、参数／clone 合同与本地注册表。
+- [x] 建立参数／clone 合同与本地组件注册表。
+- [ ] 增加 ComponentSpec 和组件能力匹配。
 - [ ] 建立 DatasetView、TaskSpec、GenerationResult 及数据角色权限。
-- [ ] 明确 Pipeline 的 train/validation/predict 路由和 DatasetBuilder 映射。
-- [ ] 将现有 Runtime 接入 RunContext，保留旧 CLI 和运行元数据。
-- [ ] 把模型加载、SFT、catalog 解码与任务评估拆成可替换组件。
-- [ ] 增加普通文本 tiny recipe，与推荐配方共用执行和产物管理。
+- [x] 明确 Pipeline 的 train/validation/predict 路由和 DatasetBuilder 映射。
+- [x] 将现有 Runtime 接入 RunContext，保留旧 CLI 和运行元数据。
+- [x] 让 Experiment 通过 Estimator 和 EvaluationProtocol 运行不同任务。
+- [x] 把推荐目录、SID 初始化、解码与排名评估移入推荐任务包。
+- [ ] 将模型加载后端与 SFT 训练策略分离。
+- [x] 增加普通文本 tiny recipe，与推荐配方共用执行和产物管理。
 - [ ] 增加新增词表的 LoRA 参数分组、更新、保存与恢复验收。
-- [ ] 增加 checkpoint 状态、attempt、原子发布和精确恢复测试。
+- [x] 增加推理检查点、重载一致性、失败留痕和原子发布测试。
+- [x] 让标题消融通过 ExperimentGroup 运行，检查配对条件和产物来源。
+- [ ] 增加训练检查点状态、attempt 和精确恢复测试。
 - [ ] 增加 BudgetedSearch 的预算、trial 隔离与验证集选择。
-- [ ] 将干净 wheel 的基础安装和训练安装纳入 CI。
+- [x] 将干净 wheel 的基础安装和训练安装纳入 CPU CI。
 - [ ] 在 NVIDIA 真机上执行 CUDA 验收，分别登记 FP32、FP16、BF16 和指定卡证据。
 - [ ] 在上述基础通过后，按第 5 节逐项加入第二批 Track 配方。
 
 上述任务按阶段实现。当前已落地组件配置克隆、数据角色与来源隔离、线性 Pipeline、共享 SFT、
-双任务 tiny 配方、推理 checkpoint 和原子实验发布。通用能力注册、完整 Pipeline 状态持久化、
+双任务 tiny 配方、真实推荐配方、推理 checkpoint、原子实验发布和批量消融调度。通用能力注册、完整 Pipeline 状态持久化、
 LoRA、恢复训练、BudgetedSearch 等继续保留为未完成项，不注册为可用功能。

@@ -17,11 +17,11 @@
 | `title_to_sid` | 商品标题 | 商品完整 SID |
 | `history_to_title` | 用户的时序商品 SID 历史 | 下一商品标题 |
 
-任务提示词与监督位置见 [tasks.py](../../src/minionerec/data/tasks.py)。[prepare.py](../../src/minionerec/data/prepare.py) 根据 `data.tasks` 真正移除未选任务，所有保留任务的 loss 权重均为 1。
+任务提示词与监督位置见 [prompts.py](../../src/minillmlab/recommendation/prompts.py)。[prepare.py](../../src/minillmlab/recommendation/prepare.py) 根据 `data.tasks` 真正移除未选任务，所有保留任务的 loss 权重均为 1。
 
-[sft.py](../../src/minionerec/training/sft.py) 记录各任务的实际样本曝光、监督 token、SID 正标签和输入 token。输入量排除 padding，监督量排除提示词。
+[训练引擎](../../src/minillmlab/training/engine.py) 记录各任务的实际样本曝光、监督 token、SID 正标签和输入 token。输入量排除 padding，监督量排除提示词。
 
-[批量脚本](../../scripts/run_alignment_ablation.py) 核对共享记录、基础模型、同 seed 初始 SID embedding、实际训练预算、checkpoint 指纹和完整预测协议。[对齐实验测试](../../tests/test_alignment_ablation.py) 包含真实冻结数据准备、小模型参数更新，以及错误 checkpoint 或不完整测试的拒绝。
+[批量消融模块](../../src/minillmlab/recommendation/alignment.py) 核对共享记录、基础模型、同 seed 初始 SID embedding、实际训练预算、checkpoint 指纹和完整预测协议。[对齐实验测试](../../tests/test_alignment_ablation.py) 包含真实冻结数据准备、小模型参数更新，以及错误 checkpoint 或不完整测试的拒绝。
 
 ## 对照实验
 

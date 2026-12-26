@@ -1,40 +1,45 @@
 # MiniLLMLab
 
-[English](README.md) | **简体中文**
+[English](README.md) | **简体中文** · [设计方案](docs/design/framework-design.md) · [运行指南](docs/framework-quickstart.md) · [实验记录](docs/experiments/README.md)
 
-**面向个人学习与可复现实验的模块化 LLM 实验室，支持在 CPU、Apple MPS 和 NVIDIA CUDA 上运行。** MiniLLMLab 从基于 MiniOneRec 的生成式推荐实验出发，逐步增加可复用组件、任务适配器与实验记录。
+**MiniLLMLab 是一个面向本地学习与可复现实验的模块化大语言模型框架。** 固定数据与预算，每次替换一个组件，观察模型效果和计算成本如何变化。
 
-框架提供统一的参数管理、组件克隆、训练与预测接口：通过 `Pipeline` 组合任务变换与模型，通过 `Experiment` 记录执行并发布经过核验的产物。普通文本和推荐任务共用 SFT 训练引擎与设备运行策略。当前是[完整框架设计方案](docs/design/framework-design.md)的早期实现，尚未覆盖全部路线。
+**当前版本 v0.2.0** 已统一文本微调与 Amazon 商品推荐的训练和评估流程。下一步在 **v0.3.0** 对比 LoRA 与全参数微调。
 
-当前 SFT 和评估 CLI 已支持设备自动选择、显式 `cuda:N`，以及设备／精度／attention 的运行前检查。CPU、MPS 已通过小模型训练、保存重载和解码测试；CUDA 实现与硬件测试已补齐，NVIDIA 真机验收仍待完成。
+## 整体设计
 
-本仓库的个人改动由楚然维护。MiniLLMLab 源于 [MiniOneRec](https://github.com/AkaliKong/MiniOneRec)，继承代码与研究贡献的原创归属仍属于原作者。详见[致谢](ACKNOWLEDGEMENTS.md)、保留的[上游介绍与引用](README.upstream.md)和[许可证](LICENSE)。早期本地实验使用 MiniMacOneRec 名称。
+学习路线（Track）按主题组织实验配方（Recipe）。每份配方指定数据、任务、模型和预算，可从命令行或 Python API 运行。
 
-## 当前可用范围
+```text
+Recipe → Experiment
+         ├── Pipeline             组合任务变换与模型，执行训练和预测
+         ├── RunContext           管理设备、精度和随机种子
+         ├── EvaluationProtocol   核对样本顺序，计算任务指标
+         └── ArtifactStore        保存并校验配置、检查点、预测和指标
+```
 
-| 范围 | 已实现 | 后续计划 |
+**商品标题能改善下一商品预测吗？** 用 `ExperimentGroup` 批量运行三组[标题对齐实验](docs/experiments/alignment-20261224/report.md)，分别固定更新次数和推荐样本曝光量，按相同随机种子配对比较。
+
+## 迭代路线
+
+v0.3.0 起为计划版本。先完善训练与实验管理，再扩展学习路线，最后稳定公共接口。详见[设计里程碑](docs/design/framework-design.md#82-按可验收里程碑推进)。
+
+| 版本 | 迭代重点 | 验收目标 |
 |---|---|---|
-| 组件与数据 | 仅复制配置的 clone、具名管线参数、schema/角色检查、来源记录级切分检查、Transformer 仅在训练集 fit | 通用能力注册表、更丰富的 DatasetBuilder |
-| 任务与训练 | 普通文本和 SID 推荐共享全参数 SFT；两个离线 tiny 配方 | LoRA、恢复训练、DPO/GRPO |
-| 实验 | 请求/生效配置、指纹、实际预算、验证预测、显式最终测试、保存重载验证、原子发布 | BudgetedSearch、通用 Pipeline 状态持久化 |
-| 设备 | PyTorch CPU/MPS/CUDA 选择与运行前检查；CPU/MPS 小模型验收 | NVIDIA 真机验收、MLX 引擎 |
+| [v0.1.0 · 已完成](docs/experiments/framework-20261225/report.md) | 共享监督微调（SFT） | 文本与推荐小模型重载后复现原预测 |
+| [**v0.2.0 · 当前**](docs/experiments/rec-migration-20261226/report.md) | Amazon 推荐与多种子消融 | 小模型迁移前后，4,533 条测试样本的 Top-10 排序一致 |
+| **v0.3.0 · 下一步** | LoRA 模型适配 | 与全参数微调对比效果和资源开销，验证新增商品语义 ID（SID）的嵌入更新 |
+| v0.4.0 | 管线保存与断点续训 | 恢复模型、优化器和数据进度，核对续训与连续训练结果 |
+| v0.5.0 | 预算约束下的参数搜索 | 隔离各次试验，在给定预算内只用验证集选参 |
+| v0.6.0 | 检索增强生成（RAG） | 固定生成模型，评估检索对答案正确率和引用准确性的影响 |
+| v0.7.0 | 偏好学习（DPO） | 对比 SFT 与 DPO 的偏好胜率及独立任务表现 |
+| v0.8.0 | 生成效率与推理 | 测量前缀缓存的延迟收益，在相同生成预算下比较 Best-of-N 与单次生成 |
+| v0.9.0 | 强化学习与推荐 Agent | 验证 GRPO 的策略更新，比较单步与多步推荐的成功率及工具调用成本 |
+| **v1.0.0** | 稳定版 | 稳定 Python API、CLI、配置和产物格式，在已验证的设备上复现核心配方 |
 
-## 学习路线与实验配方
+## 快速开始
 
-| 学习路线 | 当前可运行配方 | 后续计划 |
-|---|---|---|
-| 基础与适配 | `text_sft_tiny`：文本监督微调 | LoRA、恢复训练 |
-| 生成式推荐与 Agent | `rec_sft_tiny`：SID 推荐与目录约束解码 | 推荐环境、Agent 工具 |
-| 生成效率 | 暂无 | 量化、前缀缓存、推测解码 |
-| 决策与强化学习 | 暂无 | DPO、GRPO、PPO |
-| 检索与记忆 | 暂无 | BM25、混合检索、RAG |
-| 推理与测试时计算 | 暂无 | Best-of-N、自一致性、验证器 |
-
-在终端执行 `minillmlab recipes` 可查看配方索引；用法与 Python API 见[框架使用指南](docs/framework-quickstart.md)。
-
-## 离线快速开始
-
-使用 Python 3.10+（已验证 3.12），在仓库根目录执行：
+在仓库根目录使用 Python 3.10+（推荐 3.12）。安装依赖后，以下小模型实验可离线运行。
 
 ```bash
 python3 -m venv .venv
@@ -43,24 +48,31 @@ python -m pip install -e ".[train]"
 
 minillmlab doctor --device auto
 minillmlab recipes
-minillmlab run --recipe text_sft_tiny --device auto --output-dir outputs/lab/text
-minillmlab run --recipe rec_sft_tiny --device auto --output-dir outputs/lab/rec
-minillmlab verify outputs/lab/rec
+minillmlab run --recipe text_sft_tiny --output-dir outputs/lab/text
+minillmlab verify outputs/lab/text
 ```
 
-依赖安装后，这两个配方无需联网或下载预训练权重：在本地创建随机初始化的单层 Qwen2 和字节 tokenizer。两次参数更新用于检查机制和产物流程，**不能据此判断模型效果**。默认只使用训练集和验证集；添加 `--evaluate-test` 才显式执行最终测试。每次运行使用新输出目录。产物包含 `experiment.json`、`training.json`、`metrics.json`、逐样本预测和推理用 `checkpoint/`；失败记录保留在同级 `.incomplete` 目录。
+每次运行请使用新目录。查看 `metrics.json` 获取验证指标。换用 `rec_sft_tiny` 可检查推荐流程。两个 tiny 配方均用随机小模型验证流程，结果仅供调试。
 
-发行包和推荐命令现为 `minillmlab`，也可用 `python -m minillmlab`。旧 `minimaconerec`、`minionerec` 和 `python mac.py` 推荐命令继续兼容，已有缓存和配置可继续使用。迁移安装过旧发行包的环境时，应**先**卸载 `minimaconerec`/`minionerec`，再安装 MiniLLMLab，避免旧包卸载器删除共用命令入口。
+| Amazon 配方 | 数据与预算 |
+|---|---|
+| `rec_sft_local` | 24 条训练记录，更新 2 次，适合检查本地环境 |
+| `rec_sft_baseline` | 冻结 3,000 条训练记录，更新 375 次，用于基线对照 |
 
-## 从推荐实验学习核心问题
+按[模型准备指南](docs/mac-running.md)缓存 Qwen2.5-0.5B 后运行下例。`run` 默认只训练和验证，`--evaluate-test` 启用最终测试。`--dry-run` 仅预览批量实验计划。
 
-主链路：时序交互数据 → 商品 SID → 监督微调 → 商品目录约束解码 → 推荐指标。
+```bash
+minillmlab run --recipe rec_sft_local --evaluate-test --output-dir outputs/lab/rec-local
+minillmlab compare outputs/lab/rec-local --output-dir outputs/lab/rec-check
+minillmlab alignment-ablation --dry-run
+```
 
-从[学习总览](docs/learning/README.md)了解监督位置、SID 初始化、推荐评估与标题辅助任务；详细结果和对照实验见[实验索引](docs/experiments/README.md)。复现已有 Qwen 推荐链路的模型准备、配置与命令见[运行指南](docs/mac-running.md)。
+CPU 和 Apple MPS 已通过小模型验证。NVIDIA CUDA 已实现设备选择与运行前检查，仍待真机验收。
 
-## 开发与验证
+<details>
+<summary>开发测试与旧版本迁移</summary>
 
-源码职责见[项目结构](docs/project-structure.md)。安装开发依赖后，分别运行应用与 SID 测试：
+[项目结构](docs/project-structure.md)说明模块职责。[学习总览](docs/learning/README.md)介绍推荐实验原理。请分进程运行应用与 SID 测试，避免 PyTorch 和 FAISS 的 OpenMP 冲突。
 
 ```bash
 python -m pip install -e ".[train,dev,faiss,sid]"
@@ -68,8 +80,10 @@ python -m pytest tests
 python -m pytest sid_generation/tests
 ```
 
-两组测试使用独立进程，避免 PyTorch 与 FAISS 的 OpenMP 冲突。当前验证范围见[框架验收报告](docs/experiments/framework-20261225/report.md)。
+旧命令 `minimaconerec`、`minionerec` 和 `python mac.py` 仍可用。迁移旧环境时，请先卸载旧发行包，再安装 MiniLLMLab，以免旧包卸载器删除共用命令入口。
 
-## 贡献与致谢
+</details>
 
-本项目的扩展涵盖模块化框架、多设备适配、实验验证与学习文档，详见[个人修改说明](docs/my-changes.md)。MiniOneRec 的来源、原作者贡献与引用见[致谢](ACKNOWLEDGEMENTS.md)及[上游 README](README.upstream.md)。
+## 来源与致谢
+
+项目源于 [MiniOneRec](https://github.com/AkaliKong/MiniOneRec)，原有代码与研究成果归原作者。楚然维护[本项目的扩展](docs/my-changes.md)。详见[致谢](ACKNOWLEDGEMENTS.md)、[上游介绍与引用](README.upstream.md)及[许可证](LICENSE)。

@@ -21,6 +21,6 @@ minionerec train --config mac_baseline
 minionerec evaluate --config mac_baseline
 ```
 
-正式配置固定 128 条验证数据，使用完整 4,533 条测试；有效 batch 为 8，375 次更新对应 3,000 条训练数据恰好一轮。验证和测试与训练独立，数据准备不会读取它们的目标来选择训练记录。配置见 [正式基线](../../../src/minionerec/configs/mac_baseline.yaml)，安装与输出目录规则见 [运行指南](../../../docs/mac-running.md)。
+正式配置固定 128 条验证数据，使用完整 4,533 条测试；有效 batch 为 8，375 次更新对应 3,000 条训练数据恰好一轮。验证和测试与训练独立，数据准备不会读取它们的目标来选择训练记录。配置见 [正式基线](../../../src/minillmlab/recommendation/configs/mac_baseline.yaml)，安装与输出目录规则见 [运行指南](../../../docs/mac-running.md)。
 
 本目录从历史固定样本包迁移，6 个数据及清单文件逐字节保留；训练样本、SID 编号和初始化方案的对比见 [统一实验报告](../../../docs/experiments/unified-20261222/report.md)。

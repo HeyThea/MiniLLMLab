@@ -12,10 +12,10 @@
 
 | 分组 | 文件或目录 | 修改目的 |
 |---|---|---|
-| 可安装应用 | `pyproject.toml`、`requirements-mac.txt`、`src/minionerec/`、`mac.py` | 为数据准备、训练、评估和实验提供统一入口与依赖 |
-| Mac 设备适配 | `src/minionerec/core/`、`src/minionerec/training/` | 明确设备选择、CPU/MPS 配置、运行清单和实际训练计数 |
-| 数据与 SID | `src/minionerec/data/`、`src/minionerec/sid/`、`configs/mac_*.yaml`、`data/baselines/` | 固定样本与指纹，检查 SID 编号、初始化和监督位置 |
-| 评估与扩展 | `src/minionerec/evaluation/` | 商品目录约束解码、同样本对比、指标重算、热门基线与历史消融 |
+| 可安装应用 | `pyproject.toml`、`requirements-mac.txt`、`src/minillmlab/`、`mac.py` | 为数据准备、训练、评估和实验提供统一入口与依赖 |
+| Mac 设备适配 | `src/minillmlab/device.py`、`src/minillmlab/training/` | 明确设备选择、CPU/MPS 配置、运行清单和实际训练计数 |
+| 数据与 SID | `src/minillmlab/recommendation/prepare.py`、`src/minillmlab/recommendation/modeling.py`、`configs/mac_*.yaml`、`data/baselines/` | 固定样本与指纹，检查 SID 编号、初始化和监督位置 |
+| 评估与扩展 | `src/minillmlab/recommendation/evaluation.py` | 商品目录约束解码、同样本对比、指标重算、热门基线与历史消融 |
 | 原入口调整 | `sft.py`、`evaluate.py` | 去除无用 CUDA 依赖导入；训练入口支持明确的 SID 初始化方案 |
 | 验收与 CI | `tests/test_mac.py`、`tests/test_sft_initialization.py`、`.github/` | 入口、监督、解码、数据篡改拒绝、CPU/MPS 前向对比与真实 MPS 产物校验 |
 | 文档与本地运行 | `docs/`、`.trae/environments/`、`.gitignore`、`.gitattributes` | 保留实验依据和运行方式，隔离本地缓存、模型、日志和构建产物 |

@@ -10,7 +10,7 @@
 | B：加双向标题对齐 | 1,000 | 500 | 500 | 0 | 2,000 | [alignment_b_bidirectional.yaml](../../configs/alignment_b_bidirectional.yaml) |
 | C：再加历史 → 标题 | 1,000 | 500 | 500 | 1,000 | 3,000 | [alignment_c_history_title.yaml](../../configs/alignment_c_history_title.yaml) |
 
-三份配置继承 [mac_baseline](../../src/minionerec/configs/mac_baseline.yaml)，只通过 `data.tasks` 选择任务。数据准备会从训练文件中真正移除未选择的任务，不通过把 loss 权重设为零模拟移除。
+三份配置继承 [mac_baseline](../../src/minillmlab/recommendation/configs/mac_baseline.yaml)，只通过 `data.tasks` 选择任务。数据准备会从训练文件中真正移除未选择的任务，不通过把 loss 权重设为零模拟移除。
 
 A、B、C 的 1,000 条主推荐记录完全相同。B、C 的双向标题记录也完全相同，各方向 500 条来自已有冻结包，并非把 500 个商品全部翻译两个方向。C 的历史 → 标题任务复用主推荐任务的 1,000 条交互，没有新增 1,000 条独立用户行为。
 
@@ -67,20 +67,20 @@ A、B、C 的 1,000 条主推荐记录完全相同。B、C 的双向标题记录
 
 ## 运行脚本
 
-使用已安装本项目训练依赖的 Python 环境。默认模型已缓存时，全流程不会下载权重。按 [Mac 运行指南](../mac-running.md) 安装和激活环境后，在项目根目录执行：
+批量入口为 `minillmlab alignment-ablation`。旧 Bash 和 Python 脚本转发到同一实现。安装 wheel 后在仓库外执行时，用 `--workspace` 指向包含 `configs/` 和 `data/` 的仓库。使用已安装本项目训练依赖的 Python 环境。默认模型已缓存时，全流程不会下载权重。按 [Mac 运行指南](../mac-running.md) 安装和激活环境后，在项目根目录执行：
 
 ```bash
 # 查看三组 × 三个 seed 的预算和命令，不生成文件。
-bash scripts/train_alignment_ablation.sh --dry-run
+minillmlab alignment-ablation --dry-run
 
 # 准备真实冻结数据，核对三组共享记录、SID、验证和测试身份；不训练模型。
-bash scripts/train_alignment_ablation.sh --stage prepare
+minillmlab alignment-ablation --stage prepare
 
 # 主实验：9 次独立训练 → 完整测试 → 汇总对比。
-bash scripts/train_alignment_ablation.sh --budget matched_steps
+minillmlab alignment-ablation --budget matched_steps
 
 # 补充实验：同样 9 次训练，但主推荐任务都曝光 1,000 次。
-bash scripts/train_alignment_ablation.sh --budget matched_main
+minillmlab alignment-ablation --budget matched_main
 ```
 
 脚本使用 `${PYTHON:-python}`。例如不激活虚拟环境时：
@@ -133,13 +133,17 @@ outputs/mac/alignment-ablation/
       config.yaml
       prepared/
       train-*.log
-      training_manifest.json
-      sid_diagnostics.json
-      supervision.json
-      final_checkpoint/
+      experiment/
+        experiment.json
+        training.json
+        supervision.json
+        checkpoint/
+        validation_predictions.jsonl
       evaluate-*.log
-      predictions.jsonl
-      evaluation_manifest.json
+      test/
+        experiment.json
+        test_predictions.jsonl
+        evaluation_manifest.json
     b_bidirectional/seed42/...
     c_history_title/seed42/...
     comparison/
@@ -149,7 +153,9 @@ outputs/mac/alignment-ablation/
   matched_main/...
 ```
 
-`experiment_plan.json` 保存配置哈希和共享数据核验结果。`training_manifest.json` 新增按任务统计的实际记录曝光、监督 token 位置、SID 正标签位置及总输入 token 位置；padding 不计入输入量，prompt 不计入监督量。这些数值用于审计预算，不以“配置里写了多少”代替实际值。
+`ExperimentGroup` 将配置和数据审计结果写入 `experiment_plan.json`。每个任务的 `experiment/` 来自 `run --recipe rec_sft_baseline`。`training.json` 保存 SID 初始化和实际曝光、监督 token、SID 正标签与输入 token 统计。输入量排除 padding，监督量排除 prompt。
+
+`evaluate-test` 校验训练产物后将测试结果独立发布到 `test/`，记录训练清单指纹。可分别用 `minillmlab verify` 核对两个目录。重复运行先校验再复用，已有旧版 `training_manifest.json`、`final_checkpoint/` 和 `predictions.jsonl` 的实验仍可用原格式汇总。
 
 汇总前脚本会要求：
 

@@ -20,11 +20,11 @@ flowchart LR
 
 | 环节 | 实现 | 需要核对的内容 |
 |---|---|---|
-| 数据准备 | [prepare.py](../../src/minionerec/data/prepare.py) | 训练来源、时序历史、目标、固定样本与指纹 |
-| 提示词与标签 | [tasks.py](../../src/minionerec/data/tasks.py) | 训练和推理共用提示词，回答完整保留 |
-| 参数更新 | [sft.py](../../src/minionerec/training/sft.py) | 实际更新、样本曝光、监督 token 与 checkpoint |
-| 目录与解码 | [catalog.py](../../src/minionerec/sid/catalog.py)、[runner.py](../../src/minionerec/evaluation/runner.py) | 前缀约束、合法且不重复的完整 SID |
-| 指标复核 | [metrics.py](../../src/minionerec/evaluation/metrics.py) | 样本身份、真实目标、候选名次与分母 |
+| 数据准备 | [prepare.py](../../src/minillmlab/recommendation/prepare.py) | 训练来源、时序历史、目标、固定样本与指纹 |
+| 提示词与标签 | [prompts.py](../../src/minillmlab/recommendation/prompts.py) | 训练和推理共用提示词，回答完整保留 |
+| 参数更新 | [sft.py](../../src/minillmlab/sft.py) | 实际更新、样本曝光、监督 token 与 checkpoint |
+| 目录与解码 | [catalog.py](../../src/minillmlab/recommendation/catalog.py)、[evaluation.py](../../src/minillmlab/recommendation/evaluation.py) | 前缀约束、合法且不重复的完整 SID |
+| 指标复核 | [metrics.py](../../src/minillmlab/recommendation/metrics.py) | 样本身份、真实目标、候选名次与分母 |
 
 一条训练记录由提示词和回答拼接组成。下面是编码位置的示意，数字为示例 token ID：
 
